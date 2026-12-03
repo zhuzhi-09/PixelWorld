@@ -77,6 +77,8 @@
 
       <h2 id="sec-2">update.json</h2>
       <p>各更新通道的最新发布。由发布工作流（<code>.github/workflows/release.yml</code> 的 Update API 步骤，脚本 <code>tool/update_api.py</code>）在每次发布后自动生成，<strong>不要手动修改</strong>。</p>
+      <p>同时生成 <code>update.json.sig</code>：用 Ed25519 私钥（仓库 Actions 密钥 <code>UPDATE_SIGNING_KEY</code>）对 <code>update.json</code> 的原始字节签名，Base64 编码。启动器内置对应的公钥，签名缺失或对不上的地址会被跳过，全部不可用时改用 GitHub API 检查更新。所以手动改过的 <code>update.json</code> 签名会失效，启动器不会采用。</p>
+      <p>更换密钥：生成新的密钥对，更新 <code>UPDATE_SIGNING_KEY</code> 和启动器里的公钥（<code>lib/app_info.dart</code> 的 <code>updateSigningKey</code>）后发布新版本。旧版本验证不了新签名，会改用 GitHub API 检查更新，不会收不到更新。</p>
 <pre><code>{
   "format": 1,
   "generatedAt": "2026-11-06T10:06:09Z",
@@ -185,7 +187,7 @@
       </div>
 
       <h2 id="sec-7">本地或镜像使用</h2>
-      <p>接口只要求 HTTP(S) 能访问到 JSON，并且 <code>format</code> 为 <code>1</code>。如果想给启动器做镜像，保持同样的目录结构和字段即可；新增字段应保持旧版启动器可忽略，不兼容的改动请新建 <code>v2</code>。</p>
+      <p>接口只要求 HTTP(S) 能访问到 JSON，并且 <code>format</code> 为 <code>1</code>。如果想给启动器做镜像，保持同样的目录结构和字段即可。<code>update.json</code> 要和 <code>update.json.sig</code> 一起原样同步、不能改动，否则签名对不上，启动器会跳过这个地址；新增字段应保持旧版启动器可忽略，不兼容的改动请新建 <code>v2</code>。</p>
     </article>
 
     <nav class="pager" aria-label="翻页">

@@ -818,8 +818,10 @@
           var o = app.querySelector('#pd-srv'); if (!o) return;
           if (!j.online) { o.innerHTML = '<div class="ob">' + esc(addr) + ' 当前不在线或无法连接。</div>'; return; }
           var motd = j.motd && j.motd.clean ? j.motd.clean.join('\n') : '';
+          // 人数一律转成数字再拼进 HTML；缺失或不是数字时显示 ?
+          var num = function (v) { var n = Number(v); return Number.isFinite(n) ? n : '?'; };
           o.innerHTML = '<div class="ob" style="display:flex;gap:14px;align-items:center">' + (j.icon ? '<img src="' + esc(j.icon) + '" alt="" style="width:48px;height:48px;image-rendering:pixelated;border-radius:6px">' : '') +
-            '<div><b>' + esc(j.hostname || addr) + '</b><div class="sub">在线 ' + (j.players ? j.players.online + ' / ' + j.players.max : '?') + ' · ' + esc(j.version || '未知版本') + ' · 查询耗时 ' + (Date.now() - t0) + ' ms</div>' +
+            '<div><b>' + esc(j.hostname || addr) + '</b><div class="sub">在线 ' + (j.players ? num(j.players.online) + ' / ' + num(j.players.max) : '?') + ' · ' + esc(j.version || '未知版本') + ' · 查询耗时 ' + (Date.now() - t0) + ' ms</div>' +
             (motd ? '<div style="margin-top:4px;white-space:pre-wrap">' + esc(motd) + '</div>' : '') + '</div></div>';
         })
         .catch(function () { var o = app.querySelector('#pd-srv'); if (o) o.innerHTML = '<div class="ob">查询失败，请稍后再试。</div>'; });
