@@ -3,8 +3,9 @@
 # - Issue 以「已完成」关闭（包括 PR 合并后自动关闭）→ 👌 完成
 # - Issue 以「不计划处理」或「重复」关闭 → 🚫 忽略
 # - Issue 重新打开 → 去掉完成 / 忽略，回到正在处理
+# PR：打开（非草稿）→ 🛠️ 等待审查；合并 → 👌 完成；未合并就关闭 → 🚫 忽略；按改动行数加 size: XS–XXL
 # 只用 Runner 自带的 gh，不运行 PR 里的代码；用户写的内容一律经环境变量传入，不拼进脚本
-name: Issue status
+name: Issue & PR labels
 
 on:
   issue_comment:
@@ -12,11 +13,11 @@ on:
   issues:
     types: [closed, reopened]
   pull_request_target:
-    types: [opened, edited, reopened]
+    types: [opened, edited, reopened, synchronize, ready_for_review, converted_to_draft, closed]
 
 permissions:
   issues: write
-  pull-requests: read
+  pull-requests: write
 
 env:
   GH_TOKEN: ${{ github.token }}
@@ -24,6 +25,7 @@ env:
   WIP: "🚧 正在处理"
   DONE: "👌 完成"
   SKIP: "🚫 忽略"
+  REVIEW: "🛠️ 等待审查"
 
 jobs:
   # 维护者（仓库所有者、成员、协作者）在还开着的 Issue 下回复
@@ -67,7 +69,7 @@ jobs:
 
   # PR 描述里关联了 Issue：只读描述文本，不检出、不运行 PR 的代码
   pr:
-    if: github.event_name == 'pull_request_target'
+    if: github.event_name == 'pull_request_target' && contains(fromJSON('["opened","edited","reopened"]'), github.event.action)
     runs-on: ubuntu-latest
     steps:
       - name: 关联的 Issue 标为正在处理
@@ -83,3 +85,54 @@ jobs:
             state=$(gh issue view "$n" --json state --jq .state 2>/dev/null || true)
             [ "$state" = "OPEN" ] && gh issue edit "$n" --add-label "$WIP" || true
           done
+
+  # PR 的处理状态
+  pr-status:
+    if: github.event_name == 'pull_request_target' && github.event.action != 'edited' && github.event.action != 'synchronize'
+    runs-on: ubuntu-latest
+    steps:
+      - name: 换状态标签
+        env:
+          NUM: ${{ github.event.pull_request.number }}
+          ACTION: ${{ github.event.action }}
+          DRAFT: ${{ github.event.pull_request.draft }}
+          MERGED: ${{ github.event.pull_request.merged }}
+        run: |
+          case "$ACTION" in
+            closed)
+              if [ "$MERGED" = "true" ]; then
+                gh pr edit "$NUM" --remove-label "$REVIEW" --remove-label "$SKIP" --add-label "$DONE"
+              else
+                gh pr edit "$NUM" --remove-label "$REVIEW" --remove-label "$DONE" --add-label "$SKIP"
+              fi ;;
+            converted_to_draft)
+              gh pr edit "$NUM" --remove-label "$REVIEW" ;;
+            *)
+              # opened / reopened / ready_for_review：草稿不算等待审查
+              if [ "$DRAFT" != "true" ]; then
+                gh pr edit "$NUM" --remove-label "$DONE" --remove-label "$SKIP" --add-label "$REVIEW"
+              fi ;;
+          esac
+
+  # PR 大小：新增 + 删除的行数
+  pr-size:
+    if: github.event_name == 'pull_request_target' && contains(fromJSON('["opened","reopened","synchronize"]'), github.event.action)
+    runs-on: ubuntu-latest
+    steps:
+      - name: 按改动行数加 size 标签
+        env:
+          NUM: ${{ github.event.pull_request.number }}
+          ADD: ${{ github.event.pull_request.additions }}
+          DEL: ${{ github.event.pull_request.deletions }}
+        run: |
+          n=$(( ADD + DEL ))
+          if   [ $n -lt 10 ];   then size=XS
+          elif [ $n -lt 50 ];   then size=S
+          elif [ $n -lt 200 ];  then size=M
+          elif [ $n -lt 500 ];  then size=L
+          elif [ $n -lt 1000 ]; then size=XL
+          else size=XXL; fi
+          args=()
+          for s in XS S M L XL XXL; do [ "$s" != "$size" ] && args+=(--remove-label "size: $s"); done
+          echo "改动 $n 行 → size: $size"
+          gh pr edit "$NUM" "${args[@]}" --add-label "size: $size"
