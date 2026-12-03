@@ -35,30 +35,39 @@ jobs:
       ACTION: ${{ github.event.action }}
       NUM: ${{ github.event.issue.number || github.event.pull_request.number }}
       ASSOC: ${{ github.event.comment.author_association }}
-      TITLE: ${{ github.event.pull_request.title }}
-      BODY: ${{ github.event.pull_request.body }}
+      PR_ASSOC: ${{ github.event.pull_request.author_association }}
     steps:
       - name: 更新标签
         run: |
           set -euo pipefail
           WIP="🚧 正在处理"; DONE="👌 完成"; SKIP="🚫 忽略"; REVIEW="🛠️ 等待审查"
 
+          # GitHub API 偶尔会抖：同一个请求最多试 3 次，404 不重试
+          api() {
+            local out i
+            for i in 1 2 3; do
+              out=$(gh api "$@" 2>&1) && { echo "$out"; return 0; }
+              echo "$out" | grep -q 'HTTP 404' && { echo "$out"; return 1; }
+              sleep $((i * 2))
+            done
+            echo "$out"; return 1
+          }
           # 读取 Issue / PR 的当前状态（不用事件里的旧数据）；不存在时返回空
           item() {
             local out code
-            out=$(gh api "repos/$REPO/issues/$1" 2>&1) && { echo "$out"; return; }
+            out=$(api "repos/$REPO/issues/$1") && { echo "$out"; return; }
             code=$(echo "$out" | grep -oE 'HTTP [0-9]+' | head -1 || true)
             [ "$code" = "HTTP 404" ] && return 0
             echo "$out" >&2; return 1
           }
-          add()    { gh api -X POST "repos/$REPO/issues/$1/labels" -f "labels[]=$2" --silent; }
+          add()    { api -X POST "repos/$REPO/issues/$1/labels" -f "labels[]=$2" --silent >/dev/null; }
           # 去掉标签；本来就没有（404）不算错
           remove() {
             local enc out
             enc=$(jq -rn --arg s "$2" '$s|@uri')
             # 名字为空时 DELETE .../labels/ 会清空全部标签，必须拦住
             [ -n "$enc" ] || { echo "标签名为空，拒绝执行" >&2; return 1; }
-            out=$(gh api -X DELETE "repos/$REPO/issues/$1/labels/$enc" --silent 2>&1) && return 0
+            out=$(api -X DELETE "repos/$REPO/issues/$1/labels/$enc" --silent) && return 0
             echo "$out" | grep -q 'HTTP 404' && return 0
             echo "$out" >&2; return 1
           }
@@ -91,7 +100,7 @@ jobs:
           fi
 
           # ---------- PR ----------
-          pr=$(gh api "repos/$REPO/pulls/$NUM")
+          pr=$(api "repos/$REPO/pulls/$NUM")
           merged=$(jq -r .merged <<<"$pr"); draft=$(jq -r .draft <<<"$pr")
 
           # 状态
@@ -99,10 +108,10 @@ jobs:
             remove "$NUM" "$REVIEW"
             if [ "$merged" = "true" ]; then remove "$NUM" "$SKIP"; add "$NUM" "$DONE"
             else remove "$NUM" "$DONE"; add "$NUM" "$SKIP"; fi
-          elif [ "$draft" = "true" ]; then
-            remove "$NUM" "$REVIEW"
           else
-            remove "$NUM" "$DONE"; remove "$NUM" "$SKIP"; add "$NUM" "$REVIEW"
+            # 开着的 PR 不该带关闭时的标签（包括草稿重新打开）；只有非草稿才等待审查
+            remove "$NUM" "$DONE"; remove "$NUM" "$SKIP"
+            if [ "$draft" = "true" ]; then remove "$NUM" "$REVIEW"; else add "$NUM" "$REVIEW"; fi
           fi
 
           # 大小：新增 + 删除的行数（取当前值）
@@ -119,17 +128,10 @@ jobs:
             add "$NUM" "size: $size"
           fi
 
-          # 关联的 Issue：PR 打开或改了标题 / 描述时，最多处理 10 个引用
+          # 关联的 Issue：用 GitHub 自己解析出的「这个 PR 会关闭哪些 Issue」（代码块、引用里的示例不算），最多 10 个；
+          # 只认维护者开的 PR，外部贡献者不能改 Issue 的状态
           case "$ACTION" in opened|edited|reopened) ;; *) exit 0 ;; esac
           [ "$state" = "open" ] || exit 0
-          refs=$(printf '%s\n%s\n' "$TITLE" "$BODY" \
-            | grep -oiE '\b(close[sd]?|fix(e[sd])?|resolve[sd]?)[[:space:]]*:?[[:space:]]*#[0-9]+' \
-            | grep -oE '[0-9]+$' | sort -un | head -10 || true)
-          for n in $refs; do
-            j=$(item "$n")
-            [ -n "$j" ] || continue
-            # 只给还开着的 Issue 打标签，PR 不算
-            if [ "$(jq -r '.state == "open" and ((.pull_request // null) == null)' <<<"$j")" = "true" ]; then
-              add "$n" "$WIP"
-            fi
-          done
+          case "$PR_ASSOC" in OWNER|MEMBER|COLLABORATOR) ;; *) echo "PR 作者不是维护者，不改关联 Issue 的状态"; exit 0 ;; esac
+          refs=$(api graphql -F owner="${REPO%/*}" -F name="${REPO#*/}" -F num="$NUM"             -f query='query($owner:String!,$name:String!,$num:Int!){repository(owner:$owner,name:$name){pullRequest(number:$num){closingIssuesReferences(first:10){nodes{number state repository{nameWithOwner}}}}}}'             | jq -r --arg repo "$REPO" '.data.repository.pullRequest.closingIssuesReferences.nodes[] | select(.state == "OPEN" and .repository.nameWithOwner == $repo) | .number')
+          for n in $refs; do add "$n" "$WIP"; done
