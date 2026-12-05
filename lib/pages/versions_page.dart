@@ -7,6 +7,7 @@ import '../app_scope.dart';
 import '../core/android_storage.dart';
 import '../core/config.dart';
 import '../core/instance.dart';
+import '../core/instance_files.dart' show openInFileManager;
 import '../core/loader_names.dart';
 import '../core/paths.dart';
 import '../shell.dart';
@@ -90,10 +91,9 @@ class _VersionsPageState extends State<VersionsPage> {
   }
 
   /// 按名称、加载器和游戏版本搜索，空格分隔的每个词都要匹配
-  bool _matches(InstanceInfo v) {
-    final text = '${v.id} ${describeVersion(v)}'.toLowerCase();
-    return _query.toLowerCase().split(' ').every(text.contains);
-  }
+  bool _matches(InstanceInfo v) => _matchesText('${v.id} ${describeVersion(v)}');
+
+  bool _matchesText(String text) => _query.toLowerCase().split(' ').every(text.toLowerCase().contains);
 
   Future<void> _addFolder(BuildContext context) async {
     final state = AppScope.read(context);
@@ -122,6 +122,7 @@ class _VersionsPageState extends State<VersionsPage> {
     final scheme = theme.colorScheme;
     final list = VersionsPage.folders(state.config, context.l10n);
     final shown = state.versions.where(_matches).toList();
+    final broken = state.brokenVersions.where((b) => _matchesText(b.id)).toList();
     final current = p.normalize(state.config.gameDir);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -176,7 +177,7 @@ class _VersionsPageState extends State<VersionsPage> {
           child: ContentPanel(
             child: state.loadingVersions
                 ? const Center(child: CircularProgressIndicator())
-                : state.versions.isEmpty
+                : state.versions.isEmpty && state.brokenVersions.isEmpty
                 ? Center(
                     child: Text(
                       context.l10n.versionsNoInstancesFolderYet,
@@ -225,7 +226,7 @@ class _VersionsPageState extends State<VersionsPage> {
                         ),
                       ),
                       Expanded(
-                        child: shown.isEmpty
+                        child: shown.isEmpty && broken.isEmpty
                             ? Center(
                                 child: Text(
                                   context.l10n.versionsNoMatchingInstances,
@@ -255,6 +256,8 @@ class _VersionsPageState extends State<VersionsPage> {
                                             [
                                               describeVersion(v),
                                               if (snap.data != null) context.l10n.commonModCount(snap.data ?? 0),
+                                              if (v.missingParent != null)
+                                                context.l10n.versionsMissingParent(v.missingParent!),
                                             ].join(' · '),
                                           ),
                                         ),
@@ -277,6 +280,33 @@ class _VersionsPageState extends State<VersionsPage> {
                                           await state.selectVersion(v.id);
                                           if (context.mounted) ShellNav.of(context).back();
                                         },
+                                      ),
+                                    ),
+                                  // 认不出的实例放在最后，写明原因，方便用户自己排查或反馈
+                                  if (broken.isNotEmpty)
+                                    Padding(
+                                      padding: EdgeInsets.fromLTRB(4, shown.isEmpty ? 0 : 12, 4, 8),
+                                      child: Text(
+                                        context.l10n.versionsUnrecognized(broken.length),
+                                        style: theme.textTheme.labelMedium?.copyWith(color: scheme.onSurfaceVariant),
+                                      ),
+                                    ),
+                                  for (final b in broken)
+                                    Card.filled(
+                                      color: scheme.surfaceContainerLow,
+                                      margin: const EdgeInsets.only(bottom: 8),
+                                      clipBehavior: Clip.antiAlias,
+                                      child: ListTile(
+                                        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                                        leading: Icon(Icons.help_outline, color: scheme.error),
+                                        title: Text(b.id),
+                                        subtitle: Text(b.reason),
+                                        trailing: IconButton(
+                                          tooltip: context.l10n.homeOpenFolder,
+                                          icon: const Icon(Icons.folder_open_outlined),
+                                          onPressed: () =>
+                                              openInFileManager(state.paths.versionDir(b.id), create: false),
+                                        ),
                                       ),
                                     ),
                                 ],

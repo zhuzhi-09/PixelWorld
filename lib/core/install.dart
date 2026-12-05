@@ -19,6 +19,7 @@ Future<VersionJson> ensureVersionFiles(
   TaskProgress task, {
   required String Function() resourcesDir,
 }) async {
+  await ensureParentVersions(g, id, dl, task);
   final v = await resolveVersion(g, id);
   final items = <DownloadItem>[];
 
@@ -198,6 +199,21 @@ Future<String> saveVersionJson(GamePaths g, VersionJson json, Downloader dl, Tas
 /// 任务步骤名称：每个组件分为下载与安装两步
 String downloadStep(String component) => tr.installDownload(component);
 String installStep(String component) => tr.installInstall(component);
+
+/// 补上缺少的前置原版 JSON（从别的启动器只复制了实例文件夹时，Fabric / Forge 实例继承的原版不在），
+/// 与官方启动器一样在启动时自动下载。客户端 jar、依赖库等随后由 [ensureVersionFiles] 一起补全
+Future<void> ensureParentVersions(GamePaths g, String id, Downloader dl, TaskProgress task) async {
+  for (var i = 0; i < 8; i++) {
+    final missing = await missingParent(g, id);
+    if (missing == null) return;
+    task.setStage(tr.installDownloadMinecraft(missing));
+    final entry = (await remoteVersions(dl)).list.where((v) => v.id == missing).firstOrNull;
+    if (entry == null) throw Exception(tr.installVersionNotFound(missing));
+    final raw = await dl.fetchJson(entry.url) as Map<String, dynamic>;
+    await Directory(g.versionDir(missing)).create(recursive: true);
+    await File(g.versionJson(missing)).writeAsString(const JsonEncoder.withIndent('  ').convert(raw));
+  }
+}
 
 Future<String> installVanilla(GamePaths g, String id, Downloader dl, TaskProgress task, {String? name}) async {
   task.beginStep(downloadStep('Minecraft $id'));

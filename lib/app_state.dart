@@ -91,6 +91,9 @@ class AppState extends ChangeNotifier {
   GamePaths get paths => GamePaths(config.gameDir);
 
   List<InstanceInfo> versions = [];
+
+  /// 当前文件夹里认不出的实例（显示在实例列表最后，写明原因）
+  List<BrokenInstance> brokenVersions = [];
   bool loadingVersions = false;
 
   GameState gameState = GameState.idle;
@@ -211,7 +214,9 @@ class AppState extends ChangeNotifier {
     loadingVersions = true;
     notifyListeners();
     try {
-      versions = await installedVersions(paths);
+      final scan = await scanInstances(paths);
+      versions = scan.ok;
+      brokenVersions = scan.broken;
       // 当前选择的版本不存在时，按 PCL.ini 记录的上次版本或第一个版本选择
       if (selectedVersion == null && versions.isNotEmpty) {
         final last = readPclSelectedVersion(config.gameDir);

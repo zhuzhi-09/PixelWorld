@@ -114,6 +114,19 @@ Future<VersionJson> readVersionJson(GamePaths g, String id) async {
   return VersionJson(raw..['_folder'] = id);
 }
 
+/// 继承链上第一个 JSON 不存在的前置版本，都在时返回 null。
+/// 从别的启动器只复制了实例文件夹时，Fabric / Forge 实例继承的原版常常不在
+Future<String?> missingParent(GamePaths g, String id) async {
+  var cur = await readVersionJson(g, id);
+  for (var depth = 0; depth < 8; depth++) {
+    final parent = cur.inheritsFrom;
+    if (parent == null) return null;
+    if (!File(g.versionJson(parent)).existsSync()) return parent;
+    cur = await readVersionJson(g, parent);
+  }
+  return null;
+}
+
 /// 解析 inheritsFrom（Fabric 等加载器），返回完整版本 JSON
 Future<VersionJson> resolveVersion(GamePaths g, String id, [int depth = 0]) async {
   final self = await readVersionJson(g, id);

@@ -1969,6 +1969,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get versionsNoMatchingInstances => 'No matching instances';
 
   @override
+  String versionsMissingParent(Object id) {
+    return 'Minecraft $id is missing and will be downloaded on launch';
+  }
+
+  @override
+  String versionsUnrecognized(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unrecognized folders',
+      one: '1 unrecognized folder',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String versionsNoVersionJson(Object file) {
+    return 'No version JSON in this folder ($file)';
+  }
+
+  @override
+  String get versionsBadVersionJson => 'The version JSON is damaged and can\'t be read';
+
+  @override
   String tasksProgress(Object count) {
     return '$count in progress';
   }

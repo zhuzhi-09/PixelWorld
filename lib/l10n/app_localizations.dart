@@ -3499,6 +3499,30 @@ abstract class AppLocalizations {
   /// **'没有匹配的实例'**
   String get versionsNoMatchingInstances;
 
+  /// No description provided for @versionsMissingParent.
+  ///
+  /// In zh, this message translates to:
+  /// **'缺少原版 {id}，启动时自动下载'**
+  String versionsMissingParent(Object id);
+
+  /// No description provided for @versionsUnrecognized.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法识别（{count}）'**
+  String versionsUnrecognized(num count);
+
+  /// No description provided for @versionsNoVersionJson.
+  ///
+  /// In zh, this message translates to:
+  /// **'文件夹里没有版本 JSON（{file}）'**
+  String versionsNoVersionJson(Object file);
+
+  /// No description provided for @versionsBadVersionJson.
+  ///
+  /// In zh, this message translates to:
+  /// **'版本 JSON 已损坏，无法读取'**
+  String get versionsBadVersionJson;
+
   /// No description provided for @tasksProgress.
   ///
   /// In zh, this message translates to:
