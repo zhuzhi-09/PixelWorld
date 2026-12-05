@@ -1,0 +1,137 @@
+# Issue 和 PR 的标签自动化（参考 PCL-CE 的做法）
+# Issue：维护者回复、或 PR 写了 Fixes / Closes / Resolves #编号 → 🚧 正在处理；
+#        以「已完成」关闭 → 👌 完成；以「不计划处理 / 重复」关闭 → 🚫 忽略；重新打开 → 回到正在处理
+# PR：打开（非草稿）→ 🛠️ 等待审查；合并 → 👌 完成；未合并就关闭 → 🚫 忽略；按改动行数加 size: XS–XXL
+#
+# 安全：只用 Runner 自带的 gh 调 GitHub API，不检出、不运行 PR 的代码；用户写的内容经环境变量传入，不拼进脚本。
+# 标签一律走 Issues 接口（PR 也是 Issue），所以只需要 issues: write。
+# 同一个 Issue / PR 的事件排队执行；每次都按它「现在」的状态决定标签，迟到的作业不会覆盖新状态。
+name: Issue & PR labels
+
+on:
+  issue_comment:
+    types: [created]
+  issues:
+    types: [closed, reopened]
+  pull_request_target:
+    types: [opened, edited, reopened, synchronize, ready_for_review, converted_to_draft, closed]
+
+permissions:
+  issues: write
+
+concurrency:
+  group: labels-${{ github.event.issue.number || github.event.pull_request.number }}
+  cancel-in-progress: false
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  REPO: ${{ github.repository }}
+
+jobs:
+  labels:
+    runs-on: ubuntu-latest
+    env:
+      EVENT: ${{ github.event_name }}
+      ACTION: ${{ github.event.action }}
+      NUM: ${{ github.event.issue.number || github.event.pull_request.number }}
+      ASSOC: ${{ github.event.comment.author_association }}
+      PR_ASSOC: ${{ github.event.pull_request.author_association }}
+    steps:
+      - name: 更新标签
+        run: |
+          set -euo pipefail
+          WIP="🚧 正在处理"; DONE="👌 完成"; SKIP="🚫 忽略"; REVIEW="🛠️ 等待审查"
+
+          # GitHub API 偶尔会抖：同一个请求最多试 3 次，404 不重试
+          api() {
+            local out i
+            for i in 1 2 3; do
+              out=$(gh api "$@" 2>&1) && { echo "$out"; return 0; }
+              echo "$out" | grep -q 'HTTP 404' && { echo "$out"; return 1; }
+              sleep $((i * 2))
+            done
+            echo "$out"; return 1
+          }
+          # 读取 Issue / PR 的当前状态（不用事件里的旧数据）；不存在时返回空
+          item() {
+            local out code
+            out=$(api "repos/$REPO/issues/$1") && { echo "$out"; return; }
+            code=$(echo "$out" | grep -oE 'HTTP [0-9]+' | head -1 || true)
+            [ "$code" = "HTTP 404" ] && return 0
+            echo "$out" >&2; return 1
+          }
+          add()    { api -X POST "repos/$REPO/issues/$1/labels" -f "labels[]=$2" --silent >/dev/null; }
+          # 去掉标签；本来就没有（404）不算错
+          remove() {
+            local enc out
+            enc=$(jq -rn --arg s "$2" '$s|@uri')
+            # 名字为空时 DELETE .../labels/ 会清空全部标签，必须拦住
+            [ -n "$enc" ] || { echo "标签名为空，拒绝执行" >&2; return 1; }
+            out=$(api -X DELETE "repos/$REPO/issues/$1/labels/$enc" --silent) && return 0
+            echo "$out" | grep -q 'HTTP 404' && return 0
+            echo "$out" >&2; return 1
+          }
+
+          json=$(item "$NUM")
+          [ -n "$json" ] || { echo "#$NUM 不存在，跳过"; exit 0; }
+          state=$(jq -r .state <<<"$json")
+          reason=$(jq -r '.state_reason // ""' <<<"$json")
+          is_pr=$(jq -r 'has("pull_request") and (.pull_request != null)' <<<"$json")
+
+          if [ "$EVENT" = "issue_comment" ]; then
+            # 只看维护者在还开着的 Issue（不是 PR）下的回复
+            case "$ASSOC" in OWNER|MEMBER|COLLABORATOR) ;; *) exit 0 ;; esac
+            [ "$is_pr" = "false" ] && [ "$state" = "open" ] && add "$NUM" "$WIP"
+            exit 0
+          fi
+
+          if [ "$EVENT" = "issues" ]; then
+            if [ "$state" = "open" ]; then
+              remove "$NUM" "$DONE"; remove "$NUM" "$SKIP"; add "$NUM" "$WIP"
+            else
+              remove "$NUM" "$WIP"
+              case "$reason" in
+                completed) remove "$NUM" "$SKIP"; add "$NUM" "$DONE" ;;
+                not_planned|duplicate) remove "$NUM" "$DONE"; add "$NUM" "$SKIP" ;;
+                *) echo "关闭原因「$reason」不认识，只去掉正在处理" ;;
+              esac
+            fi
+            exit 0
+          fi
+
+          # ---------- PR ----------
+          pr=$(api "repos/$REPO/pulls/$NUM")
+          merged=$(jq -r .merged <<<"$pr"); draft=$(jq -r .draft <<<"$pr")
+
+          # 状态
+          if [ "$state" = "closed" ]; then
+            remove "$NUM" "$REVIEW"
+            if [ "$merged" = "true" ]; then remove "$NUM" "$SKIP"; add "$NUM" "$DONE"
+            else remove "$NUM" "$DONE"; add "$NUM" "$SKIP"; fi
+          else
+            # 开着的 PR 不该带关闭时的标签（包括草稿重新打开）；只有非草稿才等待审查
+            remove "$NUM" "$DONE"; remove "$NUM" "$SKIP"
+            if [ "$draft" = "true" ]; then remove "$NUM" "$REVIEW"; else add "$NUM" "$REVIEW"; fi
+          fi
+
+          # 大小：新增 + 删除的行数（取当前值）
+          if [ "$state" = "open" ]; then
+            n=$(jq -r '.additions + .deletions' <<<"$pr")
+            if   [ "$n" -lt 10 ];   then size=XS
+            elif [ "$n" -lt 50 ];   then size=S
+            elif [ "$n" -lt 200 ];  then size=M
+            elif [ "$n" -lt 500 ];  then size=L
+            elif [ "$n" -lt 1000 ]; then size=XL
+            else size=XXL; fi
+            echo "改动 $n 行 → size: $size"
+            for s in XS S M L XL XXL; do [ "$s" = "$size" ] || remove "$NUM" "size: $s"; done
+            add "$NUM" "size: $size"
+          fi
+
+          # 关联的 Issue：用 GitHub 自己解析出的「这个 PR 会关闭哪些 Issue」（代码块、引用里的示例不算），最多 10 个；
+          # 只认维护者开的 PR，外部贡献者不能改 Issue 的状态
+          case "$ACTION" in opened|edited|reopened) ;; *) exit 0 ;; esac
+          [ "$state" = "open" ] || exit 0
+          case "$PR_ASSOC" in OWNER|MEMBER|COLLABORATOR) ;; *) echo "PR 作者不是维护者，不改关联 Issue 的状态"; exit 0 ;; esac
+          refs=$(api graphql -F owner="${REPO%/*}" -F name="${REPO#*/}" -F num="$NUM"             -f query='query($owner:String!,$name:String!,$num:Int!){repository(owner:$owner,name:$name){pullRequest(number:$num){closingIssuesReferences(first:10){nodes{number state repository{nameWithOwner}}}}}}'             | jq -r --arg repo "$REPO" '.data.repository.pullRequest.closingIssuesReferences.nodes[] | select(.state == "OPEN" and .repository.nameWithOwner == $repo) | .number')
+          for n in $refs; do add "$n" "$WIP"; done
