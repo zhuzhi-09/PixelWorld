@@ -210,11 +210,16 @@ class AppState extends ChangeNotifier {
 
   InstanceInfo? get selectedVersion => versions.where((v) => v.id == config.selectedVersion).firstOrNull;
 
+  int _scanGeneration = 0;
+
   Future<void> refreshVersions() async {
+    // 扫描期间切换了文件夹（或又刷新了一次）时，只用最后一次扫描的结果
+    final generation = ++_scanGeneration;
     loadingVersions = true;
     notifyListeners();
     try {
       final scan = await scanInstances(paths);
+      if (generation != _scanGeneration) return;
       versions = scan.ok;
       brokenVersions = scan.broken;
       // 当前选择的版本不存在时，按 PCL.ini 记录的上次版本或第一个版本选择
@@ -224,8 +229,10 @@ class AppState extends ChangeNotifier {
         await config.update({'selectedVersion': pick.id});
       }
     } finally {
-      loadingVersions = false;
-      notifyListeners();
+      if (generation == _scanGeneration) {
+        loadingVersions = false;
+        notifyListeners();
+      }
     }
   }
 
@@ -538,6 +545,8 @@ class AppState extends ChangeNotifier {
 
       t.beginStep(tr.appStateCheckFiles);
       final v = await ensureVersionFiles(g, id, dl, t, resourcesDir: () => p.join(gameDir, 'resources'));
+      // 刚补下载了前置原版：刷新实例列表，去掉「缺少原版」的提示
+      if (info.missingParent != null) unawaited(refreshVersions());
       final java = isDesktop
           ? await ensureJava(v, inst.java, cfg.javaPath, dl, t)
           : await ensureAndroidJava(v, dl, t, pref: inst.java, globalJava: cfg.javaPath);

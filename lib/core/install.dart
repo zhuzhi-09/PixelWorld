@@ -211,7 +211,10 @@ Future<void> ensureParentVersions(GamePaths g, String id, Downloader dl, TaskPro
     if (entry == null) throw Exception(tr.installVersionNotFound(missing));
     final raw = await dl.fetchJson(entry.url) as Map<String, dynamic>;
     await Directory(g.versionDir(missing)).create(recursive: true);
-    await File(g.versionJson(missing)).writeAsString(const JsonEncoder.withIndent('  ').convert(raw));
+    // 先写临时文件再改名：写到一半被打断时不会留下半截 JSON（文件在就不会再下载，半截的会一直解析失败）
+    final tmp = File('${g.versionJson(missing)}.tmp');
+    await tmp.writeAsString(const JsonEncoder.withIndent('  ').convert(raw), flush: true);
+    await tmp.rename(g.versionJson(missing));
   }
 }
 

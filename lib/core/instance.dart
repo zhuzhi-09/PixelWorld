@@ -103,16 +103,19 @@ Future<String> _rootVersionId(GamePaths g, String id, [List<String> below = cons
   return v.id;
 }
 
-/// 正式版、快照、远古版本的版本号开头（1.20.1、26.2、22w13a、b1.7.3、a1.2.6、c0.30、rd-132211、inf-20100618）
-final _looksLikeVersion = RegExp(r'^(\d|[abc]\d|rd-|inf-)');
+/// 整个 id 是正式版、预览版、快照或远古版本的版本号（1.20.1、26.2、1.20-pre1、26.3-snapshot-7、22w13a、
+/// b1.7.3、c0.30_01c、rd-132211、inf-20100618）。不匹配的（包括愚人节版本）再看 jar 里的 version.json，只是多读一次
+final _looksLikeVersion = RegExp(
+  r'^(\d+\.\d+(\.\d+)?(-(pre|rc|snapshot-?)\d+| Pre-Release \d+)?|\d\dw\d\d[a-z]|[abc]\d[\w.]*|rd-\d+|inf-\d+)$',
+);
 
-/// 游戏 jar 里的 version.json 记录的版本号（1.14 起才有）
+/// 游戏 jar 里的 version.json 记录的版本号（1.14 起才有）。只解压这一个文件，过大的不读
 Future<String?> _jarVersionId(String jar) async {
   if (!File(jar).existsSync()) return null;
   final input = InputFileStream(jar);
   try {
     final entry = ZipDecoder().decodeStream(input).findFile('version.json');
-    if (entry == null) return null;
+    if (entry == null || entry.size > 64 * 1024) return null;
     final id = (jsonDecode(utf8.decode(entry.content)) as Map<String, dynamic>)['id'];
     return id is String && id.isNotEmpty ? id : null;
   } catch (_) {
@@ -237,9 +240,13 @@ Future<({List<InstanceInfo> ok, List<BrokenInstance> broken})> scanInstances(Gam
   for (final e in dir.listSync().whereType<Directory>()) {
     final id = p.basename(e.path);
     if (!File(g.versionJson(id)).existsSync()) {
-      // 空文件夹（下载中断、删剩下的）不算实例
-      final empty = e.listSync().every((f) => _osJunk.contains(p.basename(f.path).toLowerCase()));
-      if (!empty) broken.add(BrokenInstance(id, tr.versionsNoVersionJson('$id.json')));
+      // 空文件夹（下载中断、删剩下的）不算实例；读不了或扫描时被删掉的也跳过，不影响其他实例
+      try {
+        final empty = e.listSync().every((f) => _osJunk.contains(p.basename(f.path).toLowerCase()));
+        if (!empty) broken.add(BrokenInstance(id, tr.versionsNoVersionJson('$id.json')));
+      } on FileSystemException {
+        // 跳过
+      }
       continue;
     }
     try {

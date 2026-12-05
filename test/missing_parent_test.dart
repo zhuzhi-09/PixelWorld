@@ -7,6 +7,7 @@ import 'package:archive/archive_io.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:pcl_pw/core/download.dart';
+import 'package:pcl_pw/core/i18n/strings.dart';
 import 'package:pcl_pw/core/install.dart';
 import 'package:pcl_pw/core/instance.dart';
 import 'package:pcl_pw/core/paths.dart';
@@ -17,6 +18,15 @@ class _FakeDownloader extends Downloader {
   _FakeDownloader() : super(concurrency: 1);
 
   final fetched = <String>[];
+  final downloaded = <String>[];
+
+  @override
+  Future<void> downloadAll(
+    List<DownloadItem> items,
+    void Function(int done, int total) onProgress, {
+    void Function(int done, int total)? onBytes,
+    bool Function()? cancelled,
+  }) async => downloaded.addAll(items.map((i) => i.path));
 
   @override
   Future<dynamic> fetchJson(String url) async {
@@ -101,19 +111,40 @@ void main() {
     version('1.17.1-Fabric', _fabric('1.17.1-Fabric', '1.17.1'));
     final dl = _FakeDownloader();
     await ensureParentVersions(g, '1.17.1-Fabric', dl, TaskProgress('t'));
-    expect(File(g.versionJson('1.17.1')).existsSync(), isTrue);
+    final saved = jsonDecode(File(g.versionJson('1.17.1')).readAsStringSync()) as Map<String, dynamic>;
+    expect(saved['id'], '1.17.1');
+    expect(saved['mainClass'], 'net.minecraft.client.main.Main');
+    expect(File('${g.versionJson('1.17.1')}.tmp').existsSync(), isFalse);
     expect(dl.fetched, contains('https://example.invalid/1.17.1.json'));
-    expect((await analyzeInstance(g, '1.17.1-Fabric')).missingParent, isNull);
+    final info = await analyzeInstance(g, '1.17.1-Fabric');
+    expect(info.missingParent, isNull);
+    expect(info.gameVersion, '1.17.1');
     // 已经补齐时不再请求
     dl.fetched.clear();
     await ensureParentVersions(g, '1.17.1-Fabric', dl, TaskProgress('t'));
     expect(dl.fetched, isEmpty);
   });
 
+  test('启动前补全文件时先补下载前置原版，再按原版的信息下载游戏 jar', () async {
+    version('1.17.1-Fabric', _fabric('1.17.1-Fabric', '1.17.1'));
+    final dl = _FakeDownloader();
+    final v = await ensureVersionFiles(g, '1.17.1-Fabric', dl, TaskProgress('t'), resourcesDir: () => tmp.path);
+    expect(File(g.versionJson('1.17.1')).existsSync(), isTrue);
+    expect(v.mainClass, 'net.fabricmc.loader.impl.launch.knot.KnotClient');
+    expect(dl.downloaded, contains(g.versionJar('1.17.1')));
+  });
+
   test('PCL.Mac：前置版本 JSON 的 id 被改成实例名时，游戏版本用前置的文件夹名', () async {
     version('1.17.1', _vanilla('我的模组服'));
     version('我的模组服', _fabric('我的模组服', '1.17.1'));
     expect((await analyzeInstance(g, '我的模组服')).gameVersion, '1.17.1');
+  });
+
+  test('原版实例改名成数字开头的名字（像 2024生存）也读 jar 里的版本号', () async {
+    version('2024生存', _vanilla('2024生存'));
+    final archive = Archive()..addFile(ArchiveFile.string('version.json', jsonEncode({'id': '1.21.1'})));
+    File(g.versionJar('2024生存')).writeAsBytesSync(ZipEncoder().encode(archive));
+    expect((await analyzeInstance(g, '2024生存')).gameVersion, '1.21.1');
   });
 
   test('原版实例改名后 id 也跟着改了：从游戏 jar 的 version.json 读版本号', () async {
@@ -133,9 +164,9 @@ void main() {
     File(p.join(g.versionDir('空的'), '.DS_Store')).writeAsStringSync('');
     final scan = await scanInstances(g);
     expect(scan.ok.map((v) => v.id), ['1.17.1']);
-    expect(scan.broken.map((b) => b.id), unorderedEquals(['坏的', '没有 JSON']));
-    for (final b in scan.broken) {
-      expect(b.reason, isNotEmpty);
-    }
+    final reasons = {for (final b in scan.broken) b.id: b.reason};
+    expect(reasons.keys, unorderedEquals(['坏的', '没有 JSON']));
+    expect(reasons['坏的'], tr.versionsBadVersionJson);
+    expect(reasons['没有 JSON'], tr.versionsNoVersionJson('没有 JSON.json'));
   });
 }
