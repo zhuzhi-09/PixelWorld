@@ -1867,6 +1867,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get versionsNoMatchingInstances => '没有匹配的实例';
 
   @override
+  String versionsMissingParent(Object id) {
+    return '缺少原版 $id，启动时自动下载';
+  }
+
+  @override
+  String versionsUnrecognized(num count) {
+    return '无法识别（$count）';
+  }
+
+  @override
+  String versionsNoVersionJson(Object file) {
+    return '文件夹里没有版本 JSON（$file）';
+  }
+
+  @override
+  String get versionsBadVersionJson => '版本 JSON 已损坏，无法读取';
+
+  @override
   String tasksProgress(Object count) {
     return '$count 个进行中';
   }
@@ -7982,6 +8000,24 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get versionsNoMatchingInstances => '沒有符合條件的實例';
+
+  @override
+  String versionsMissingParent(Object id) {
+    return '缺少原版 $id，啟動時自動下載';
+  }
+
+  @override
+  String versionsUnrecognized(num count) {
+    return '無法識別（$count）';
+  }
+
+  @override
+  String versionsNoVersionJson(Object file) {
+    return '資料夾裡沒有版本 JSON（$file）';
+  }
+
+  @override
+  String get versionsBadVersionJson => '版本 JSON 已損壞，無法讀取';
 
   @override
   String tasksProgress(Object count) {
