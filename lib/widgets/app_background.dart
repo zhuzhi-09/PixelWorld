@@ -579,7 +579,11 @@ class GlassPanel extends StatelessWidget {
           Positioned.fill(child: _GlassBackdrop(scope: scope)),
           Positioned.fill(child: ColoredBox(color: tint)),
           if (overlay != null) Positioned.fill(child: overlay!),
-          _InGlass(child: child),
+          // 水波/悬停高亮画在最近的 Material 上、它的子组件之下：外层那块会被上面的背景和主题色盖住，
+          // 所以给内容单独垫一层透明 Material，让侧栏等按钮的悬停效果画在玻璃之上
+          _InGlass(
+            child: Material(type: MaterialType.transparency, child: child),
+          ),
         ],
       ),
     );
