@@ -232,8 +232,8 @@ Future<List<LoaderVersion>> labyModVersions(Downloader dl, String gameVersion) a
       failed++;
     }
   }
-  // 两个频道都连不上时抛出，下载页显示「获取失败」而不是「不支持」
-  if (failed == channels.length) throw error!;
+  // 有频道连不上、另一个又没有这个版本时抛出：说不定在连不上的那个频道里，下载页显示「获取失败」可以重试，而不是「不支持」
+  if (failed > 0 && out.isEmpty) throw error!;
   return out;
 }
 
