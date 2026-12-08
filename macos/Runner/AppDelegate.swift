@@ -29,6 +29,10 @@ enum MenuLocalization {
       ?? Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String
       ?? ProcessInfo.processInfo.processName
     localize(menu, table: table, appName: appName)
+    // 主窗口的标题也是 APP_NAME（标题栏隐藏了，但「窗口」菜单的窗口列表会显示它）
+    for window in NSApp.windows where window.title.contains("APP_NAME") {
+      window.title = window.title.replacingOccurrences(of: "APP_NAME", with: appName)
+    }
   }
 
   private static func localize(_ menu: NSMenu, table: [String: String]?, appName: String) {
@@ -44,11 +48,11 @@ enum MenuLocalization {
     return text.replacingOccurrences(of: "APP_NAME", with: appName)
   }
 
-  /// 按系统首选语言选对照表：繁体（台湾、香港、澳门）、简体，其他语言保持英文
+  /// 和系统窗口用同一种语言：取系统按首选语言列表和 CFBundleLocalizations 选出的本地化
+  /// （首选语言里第一个程序支持的，例如「日语、简体中文」会选简体中文），英文时保持原样
   private static func currentTable() -> [String: String]? {
-    guard let lang = Locale.preferredLanguages.first?.lowercased(), lang.hasPrefix("zh") else { return nil }
-    let hant = lang.hasPrefix("zh-hant") || lang.hasPrefix("zh-tw") || lang.hasPrefix("zh-hk") || lang.hasPrefix("zh-mo")
-    return hant ? hantTable : hansTable
+    guard let lang = Bundle.main.preferredLocalizations.first?.lowercased(), lang.hasPrefix("zh") else { return nil }
+    return lang.hasPrefix("zh-hant") ? hantTable : hansTable
   }
 
   private static let hansTable: [String: String] = [
