@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 import '../app_info.dart';
 import 'download.dart';
 import 'instance.dart';
+import 'mod_metadata.dart';
 import 'paths.dart';
 import 'safe_write.dart';
 import 'task.dart';
@@ -293,11 +294,25 @@ class Modrinth {
 
     final files = [version];
     final missing = <String>[];
+    final installed = <String>[];
+    final skipped = <String>[];
     if (type == ResourceType.mod) {
       task.beginStep(tr.commonResolveDependencies);
       final loaders = modrinthLoaders(instance.loader);
       final seen = {version.projectId};
       final queue = [...version.requires];
+      // 已装的模组：SHA-1 -> 文件名，读 jar 得到的模组 ID -> 文件名。
+      // 只在本地比对，不把 mods 文件夹的清单发给 Modrinth
+      final byHash = <String, String>{};
+      final byModId = <String, String>{};
+      if (queue.isNotEmpty) {
+        for (final m in await scanInstalledMods(dir)) {
+          byHash.putIfAbsent(m.sha1, () => m.fileName);
+          for (final id in m.modIds) {
+            byModId.putIfAbsent(id, () => m.fileName);
+          }
+        }
+      }
       while (queue.isNotEmpty) {
         final pid = queue.removeAt(0);
         if (!seen.add(pid)) continue;
@@ -307,9 +322,32 @@ class Modrinth {
           gameVersion: instance.gameVersion,
           loaders: loaders,
         ).catchError((_) => <ResourceVersion>[]);
-        final best = candidates.where((v) => v.type == 'release').firstOrNull ?? candidates.firstOrNull;
+        // 已装的文件就是这个前置的某个兼容版本：不再下载，但它自己的前置还要检查
+        final same = candidates.where((v) => v.hasFile && byHash.containsKey(v.fileSha1)).firstOrNull;
+        if (same != null) {
+          skipped.add(byHash[same.fileSha1]!);
+          queue.addAll(same.requires);
+          continue;
+        }
+        // 哈希对不上（别的来源下的、版本不在兼容列表里）时按模组 ID 判断
+        Map? info;
+        if (byModId.isNotEmpty) {
+          info = await _get('/project/$pid').then((p) => p as Map?).catchError((_) => null);
+          final have = info == null
+              ? null
+              : guessModIds(
+                  '${info['slug'] ?? ''}',
+                  '${info['title'] ?? ''}',
+                ).map((id) => byModId[id]).nonNulls.firstOrNull;
+          if (have != null) {
+            skipped.add(have);
+            continue;
+          }
+        }
+        final best = pickLatest(candidates);
         if (best == null) {
-          missing.add(await _get('/project/$pid').then((p) => '${(p as Map)['title']}').catchError((_) => pid));
+          info ??= await _get('/project/$pid').then((p) => p as Map?).catchError((_) => null);
+          missing.add(info == null ? pid : '${info['title']}');
           continue;
         }
         files.add(best);
@@ -317,8 +355,6 @@ class Modrinth {
       }
     }
 
-    final installed = <String>[];
-    final skipped = <String>[];
     final items = <DownloadItem>[];
     for (final v in files) {
       // 已禁用的同名模组也算已存在
@@ -335,6 +371,12 @@ class Modrinth {
     await dl.downloadAll(items, task.progress, cancelled: () => task.cancelled);
     return InstallResult(installed, skipped, missing);
   }
+}
+
+/// 选与实例兼容的最新版本：优先正式版，同类按发布时间从新到旧（不依赖接口返回的顺序）
+ResourceVersion? pickLatest(List<ResourceVersion> candidates) {
+  final sorted = [...candidates]..sort((a, b) => b.published.compareTo(a.published));
+  return sorted.where((v) => v.type == 'release').firstOrNull ?? sorted.firstOrNull;
 }
 
 class _NotFound implements Exception {
