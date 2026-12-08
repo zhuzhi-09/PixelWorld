@@ -208,7 +208,10 @@ const _laby = 'https://releases.r2.labymod.net/api/v1';
 
 Future<List<LoaderVersion>> labyModVersions(Downloader dl, String gameVersion) async {
   final out = <LoaderVersion>[];
-  for (final channel in ['production', 'snapshot']) {
+  const channels = ['production', 'snapshot'];
+  Object? error;
+  var failed = 0;
+  for (final channel in channels) {
     try {
       final m = await dl.fetchJson('$_laby/manifest/$channel/latest.json') as Map<String, dynamic>;
       final supported = ((m['minecraftVersions'] as List?) ?? const []).cast<Map<String, dynamic>>().any(
@@ -223,10 +226,14 @@ Future<List<LoaderVersion>> labyModVersions(Downloader dl, String gameVersion) a
               '4.${m['labyModVersion']}${tr.commonParenthesized(channel == 'production' ? tr.updateChannelStable : tr.homeFeedSnapshot)}',
         ),
       );
-    } catch (_) {
+    } catch (e) {
       // 某个频道获取失败时只显示另一个
+      error = e;
+      failed++;
     }
   }
+  // 两个频道都连不上时抛出，下载页显示「获取失败」而不是「不支持」
+  if (failed == channels.length) throw error!;
   return out;
 }
 

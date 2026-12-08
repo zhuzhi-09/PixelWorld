@@ -588,7 +588,8 @@ class _InstallPanelState extends State<InstallPanel> {
               const SizedBox(height: 10),
               LayoutBuilder(
                 builder: (context, c) {
-                  final cols = c.maxWidth > 420 ? 3 : 2;
+                  // 每格至少约 170 宽，否则「连不上 · 重试」「不支持 …」这类提示挤成一两个字
+                  final cols = (c.maxWidth / 170).floor().clamp(1, 3);
                   final w = (c.maxWidth - 6 * (cols - 1)) / cols;
                   return Wrap(
                     spacing: 6,
@@ -723,7 +724,7 @@ class _InstallPanelState extends State<InstallPanel> {
   }
 }
 
-/// 加载器选项：至少 52 高，整格可点；不可用的灰掉并写明原因
+/// 加载器选项：至少 54 高，整格可点；不可用的灰掉并写明原因（提示过长时折行）
 class _LoaderTile extends StatelessWidget {
   const _LoaderTile({
     required this.loader,
@@ -779,11 +780,16 @@ class _LoaderTile extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
                         ),
-                        Text(
-                          hint,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
+                        // 提示可以折行，最多三行；仍放不下时悬停看全文
+                        Tooltip(
+                          message: hint,
+                          waitDuration: const Duration(milliseconds: 500),
+                          child: Text(
+                            hint,
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
+                          ),
                         ),
                       ],
                     ),

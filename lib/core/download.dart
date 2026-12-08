@@ -135,7 +135,8 @@ class Downloader {
         await res.drain<void>();
         if (range != null && res.statusCode == 200) throw const _RangeUnsupported();
         lastErr = HttpException('HTTP ${res.statusCode} $target');
-        if (res.statusCode == 404) break;
+        // 404 和 400 重试也不会变（Fabric 元数据对不支持的版本返回 400），不再等
+        if (res.statusCode == 404 || res.statusCode == 400) break;
       } on _Cancelled {
         rethrow;
       } on _RangeUnsupported {
