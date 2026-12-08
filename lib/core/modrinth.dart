@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 import '../app_info.dart';
 import 'download.dart';
 import 'instance.dart';
+import 'mod_metadata.dart';
 import 'paths.dart';
 import 'safe_write.dart';
 import 'task.dart';
@@ -187,6 +188,26 @@ class Modrinth {
     throw lastErr!;
   }
 
+  static Future<dynamic> _post(String path, Object body) async {
+    final req = await _client.postUrl(Uri.parse('$_api$path'));
+    req.headers.contentType = ContentType.json;
+    req.add(utf8.encode(jsonEncode(body)));
+    final res = await req.close().timeout(const Duration(seconds: 20));
+    final text = await res.transform(utf8.decoder).join();
+    if (res.statusCode != 200) throw Exception(tr.modrinthModrinthRequestFailed(res.statusCode));
+    return jsonDecode(text);
+  }
+
+  /// 按 SHA-1 查文件对应的 Modrinth 项目 ID（查不到的不在结果里）
+  static Future<Map<String, String>> projectsByHash(List<String> hashes) async {
+    if (hashes.isEmpty) return {};
+    final data = await _post('/version_files', {'hashes': hashes, 'algorithm': 'sha1'}) as Map<String, dynamic>;
+    return {
+      for (final e in data.entries)
+        if (e.value is Map && (e.value as Map)['project_id'] != null) e.key: '${(e.value as Map)['project_id']}',
+    };
+  }
+
   static String _qs(Map<String, Object?> o) => Uri(
     queryParameters: {
       for (final e in o.entries)
@@ -293,23 +314,58 @@ class Modrinth {
 
     final files = [version];
     final missing = <String>[];
+    final installed = <String>[];
+    final skipped = <String>[];
     if (type == ResourceType.mod) {
       task.beginStep(tr.commonResolveDependencies);
       final loaders = modrinthLoaders(instance.loader);
       final seen = {version.projectId};
       final queue = [...version.requires];
+      // 已装的模组：按哈希查到的 Modrinth 项目 -> 文件名，读 jar 得到的模组 ID -> 文件名
+      final byProject = <String, String>{};
+      final byModId = <String, String>{};
+      if (queue.isNotEmpty) {
+        final mods = await scanInstalledMods(dir);
+        for (final m in mods) {
+          for (final id in m.modIds) {
+            byModId.putIfAbsent(id, () => m.fileName);
+          }
+        }
+        final hashes = await projectsByHash([for (final m in mods) m.sha1]).catchError((_) => <String, String>{});
+        for (final m in mods) {
+          final pid = hashes[m.sha1];
+          if (pid != null) byProject.putIfAbsent(pid, () => m.fileName);
+        }
+      }
       while (queue.isNotEmpty) {
         final pid = queue.removeAt(0);
         if (!seen.add(pid)) continue;
         task.setStage(tr.modrinthResolveDependencies(seen.length - 1));
+        // 前置已经装了（同一个 Modrinth 项目，或模组 ID 对得上）就不再下载
+        var have = byProject[pid];
+        Map? info;
+        if (have == null && byModId.isNotEmpty) {
+          info = await _get('/project/$pid').then((p) => p as Map?).catchError((_) => null);
+          if (info != null) {
+            have = guessModIds(
+              '${info['slug'] ?? ''}',
+              '${info['title'] ?? ''}',
+            ).map((id) => byModId[id]).nonNulls.firstOrNull;
+          }
+        }
+        if (have != null) {
+          skipped.add(have);
+          continue;
+        }
         final candidates = await versions(
           pid,
           gameVersion: instance.gameVersion,
           loaders: loaders,
         ).catchError((_) => <ResourceVersion>[]);
-        final best = candidates.where((v) => v.type == 'release').firstOrNull ?? candidates.firstOrNull;
+        final best = pickLatest(candidates);
         if (best == null) {
-          missing.add(await _get('/project/$pid').then((p) => '${(p as Map)['title']}').catchError((_) => pid));
+          info ??= await _get('/project/$pid').then((p) => p as Map?).catchError((_) => null);
+          missing.add(info == null ? pid : '${info['title']}');
           continue;
         }
         files.add(best);
@@ -317,8 +373,6 @@ class Modrinth {
       }
     }
 
-    final installed = <String>[];
-    final skipped = <String>[];
     final items = <DownloadItem>[];
     for (final v in files) {
       // 已禁用的同名模组也算已存在
@@ -335,6 +389,12 @@ class Modrinth {
     await dl.downloadAll(items, task.progress, cancelled: () => task.cancelled);
     return InstallResult(installed, skipped, missing);
   }
+}
+
+/// 选与实例兼容的最新版本：优先正式版，同类按发布时间从新到旧（不依赖接口返回的顺序）
+ResourceVersion? pickLatest(List<ResourceVersion> candidates) {
+  final sorted = [...candidates]..sort((a, b) => b.published.compareTo(a.published));
+  return sorted.where((v) => v.type == 'release').firstOrNull ?? sorted.firstOrNull;
 }
 
 class _NotFound implements Exception {
