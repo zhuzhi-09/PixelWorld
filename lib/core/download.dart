@@ -91,6 +91,7 @@ class Downloader {
       ...githubMirrorsFor(url),
     }.toList();
     Object? lastErr;
+    Object? officialErr;
     for (final target in candidates) {
       final (data, err) = await _try(target, retries, cancelled, range);
       if (data != null) {
@@ -101,8 +102,10 @@ class Downloader {
         return data;
       }
       lastErr = err;
+      if (target == url) officialErr = err;
     }
-    throw lastErr ?? Exception(tr.downloadDownloadFailed(url));
+    // 都失败时报官方源的错误：镜像可能还没同步（404）或者只是镜像连不上，以官方源的回答为准
+    throw officialErr ?? lastErr ?? Exception(tr.downloadDownloadFailed(url));
   }
 
   /// 从一个地址下载，失败时重试 [retries] 次；返回（数据，最后的错误）
@@ -135,7 +138,8 @@ class Downloader {
         await res.drain<void>();
         if (range != null && res.statusCode == 200) throw const _RangeUnsupported();
         lastErr = HttpException('HTTP ${res.statusCode} $target');
-        if (res.statusCode == 404) break;
+        // 404 和 400 重试也不会变（Fabric 元数据对不支持的版本返回 400），不再等
+        if (res.statusCode == 404 || res.statusCode == 400) break;
       } on _Cancelled {
         rethrow;
       } on _RangeUnsupported {

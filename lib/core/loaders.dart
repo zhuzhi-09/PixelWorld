@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'download.dart';
 import 'extra_loaders.dart';
 import 'forge.dart';
@@ -59,12 +62,15 @@ Future<List<Map<String, dynamic>>> _liteLoaderBuilds(Downloader dl, String gameV
       _liteCache = await dl.fetchJson(_liteLoaderManifest) as Map<String, dynamic>;
     } catch (_) {
       // 官方服务器只有 HTTP 且不稳定，改用 BMCLAPI 的逐版本接口
+      // BMCLAPI 没有这个游戏版本时返回空内容；连不上时照常抛出，下载页显示「获取失败」
       try {
-        final one = await dl.fetchJson('$_bmclapi/liteloader/list?mcversion=${Uri.encodeComponent(gameVersion)}');
+        final text = await dl.fetchText('$_bmclapi/liteloader/list?mcversion=${Uri.encodeComponent(gameVersion)}');
+        final one = text.trim().isEmpty ? null : jsonDecode(text);
         final build = one is Map ? one['build'] : null;
         return build is Map<String, dynamic> ? [build] : [];
-      } catch (_) {
-        return [];
+      } catch (e) {
+        if (isNotFoundError(e)) return [];
+        rethrow;
       }
     }
   }
@@ -155,7 +161,14 @@ Future<List<LoaderVersion>> fetchLoaderVersions(Downloader dl, LoaderKind kind, 
     default:
       // Legacy Fabric 只支持 1.13.2 及以前：新版本不用去问服务器
       if (kind == LoaderKind.legacyfabric && !legacyFabricMayExist(gameVersion)) return [];
-      final list = await dl.fetchJson('${kind.meta}/versions/loader/${Uri.encodeComponent(gameVersion)}') as List;
+      final List list;
+      try {
+        list = await dl.fetchJson('${kind.meta}/versions/loader/${Uri.encodeComponent(gameVersion)}') as List;
+      } catch (e) {
+        // Fabric 系元数据接口对不支持的游戏版本回 400 / 404（BMCLAPI 镜像也是 404），不是连不上
+        if (isNotFoundError(e)) return [];
+        rethrow;
+      }
       return [
         for (final e in list.cast<Map<String, dynamic>>())
           LoaderVersion(
@@ -168,6 +181,9 @@ Future<List<LoaderVersion>> fetchLoaderVersions(Downloader dl, LoaderKind kind, 
       ];
   }
 }
+
+/// 服务器明确回答「没有这个版本」（HTTP 400 / 404），而不是连不上或服务器出错
+bool isNotFoundError(Object e) => e is HttpException && RegExp(r'^HTTP (400|404) ').hasMatch(e.message);
 
 /// Legacy Fabric 可能支持的游戏版本：1.13.2 及以前的正式版，以及其他认不出的版本号（快照等，交给服务器判断）
 bool legacyFabricMayExist(String gameVersion) {
