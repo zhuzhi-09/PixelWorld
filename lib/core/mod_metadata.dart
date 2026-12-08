@@ -14,7 +14,23 @@ class InstalledMod {
   final Set<String> modIds;
 }
 
-final _tomlModId = RegExp(r'''^\s*modId\s*=\s*["']([^"']+)["']''', multiLine: true);
+final _tomlModId = RegExp(r'''^\s*modId\s*=\s*["']([^"']+)["']''');
+final _tomlSection = RegExp(r'^\s*\[\[?\s*([^\]]+?)\s*\]\]?');
+
+/// mods.toml 里 [[mods]] 区段声明的模组 ID（[[dependencies.xxx]] 里的 modId 是它依赖的模组，不算）
+Iterable<String> _tomlModIds(String toml) sync* {
+  var inMods = false;
+  for (final line in const LineSplitter().convert(toml)) {
+    final section = _tomlSection.firstMatch(line);
+    if (section != null) {
+      inMods = section.group(1) == 'mods';
+      continue;
+    }
+    if (!inMods) continue;
+    final m = _tomlModId.firstMatch(line);
+    if (m != null) yield m.group(1)!;
+  }
+}
 
 /// 从模组 jar 里读出模组 ID：fabric.mod.json / quilt.mod.json / META-INF/(neoforge.)mods.toml，
 /// 连同 provides 里声明的别名。读不出时返回空集合
@@ -60,14 +76,12 @@ Set<String> modIdsFromArchive(Archive zip) {
   for (final name in const ['META-INF/mods.toml', 'META-INF/neoforge.mods.toml']) {
     final toml = text(name);
     if (toml == null) continue;
-    for (final m in _tomlModId.allMatches(toml)) {
-      addAll(m.group(1));
-    }
+    _tomlModIds(toml).forEach(addAll);
   }
   return ids;
 }
 
-/// 列出文件夹里的模组（含 .disabled），算 SHA-1 并读模组 ID。读不了的文件跳过
+/// 列出文件夹里启用的模组，算 SHA-1 并读模组 ID（已禁用的游戏不会加载，不算装了）。读不了的文件跳过
 Future<List<InstalledMod>> scanInstalledMods(String dir) async {
   final d = Directory(dir);
   if (!d.existsSync()) return [];
@@ -76,10 +90,11 @@ Future<List<InstalledMod>> scanInstalledMods(String dir) async {
     if (e is! File) continue;
     final name = p.basename(e.path);
     final lower = name.toLowerCase();
-    if (!lower.endsWith('.jar') && !lower.endsWith('.jar.disabled')) continue;
+    if (!lower.endsWith('.jar')) continue;
     try {
       final hash = (await sha1.bind(e.openRead()).first).toString();
       var ids = <String>{};
+      // decodeStream 只读目录，条目内容在访问时才解压；modIdsFromArchive 先看大小再读
       final input = InputFileStream(e.path);
       try {
         ids = modIdsFromArchive(ZipDecoder().decodeStream(input));

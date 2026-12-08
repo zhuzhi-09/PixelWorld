@@ -48,7 +48,7 @@ void main() {
   test('读 mods.toml 和 neoforge.mods.toml 里的多个 modId', () {
     final ids = modIdsFromArchive(
       _zip({
-        'META-INF/mods.toml': '[[mods]]\nmodId="jei"\n[[mods]]\n  modId = \'jei_core\'\n[[dependencies.jei]]\n',
+        'META-INF/mods.toml': '[[mods]]\nmodId="jei"\n[[mods]]\n  modId = \'jei_core\'\n[[dependencies.jei]]\n  modId="forge"\n  mandatory=true\n',
         'META-INF/neoforge.mods.toml': '[[mods]]\nmodId="cloth_config"\n',
       }),
     );
@@ -62,18 +62,21 @@ void main() {
   test('按 slug 和标题猜模组 ID', () {
     expect(guessModIds('malilib', 'MaLiLib'), contains('malilib'));
     expect(guessModIds('fabric-api', 'Fabric API'), containsAll(['fabric-api', 'fabric_api']));
+    // slug 推不出、只能从标题推出的 ID
+    expect(guessModIds('xyz123', 'Cloth Config'), contains('clothconfig'));
   });
 
-  test('扫描 mods 文件夹，含已禁用的模组', () async {
+  test('扫描 mods 文件夹：已禁用的不算装了，坏 jar 只记哈希', () async {
     final tmp = Directory.systemTemp.createTempSync('pclpw-mods');
     addTearDown(() => tmp.deleteSync(recursive: true));
     final bytes = ZipEncoder().encode(_zip({'fabric.mod.json': '{"id":"malilib"}'}));
-    File(p.join(tmp.path, 'malilib-old.jar.disabled')).writeAsBytesSync(bytes);
+    File(p.join(tmp.path, 'malilib.jar')).writeAsBytesSync(bytes);
+    File(p.join(tmp.path, 'sodium.jar.disabled')).writeAsBytesSync(bytes);
     File(p.join(tmp.path, 'readme.txt')).writeAsStringSync('x');
     File(p.join(tmp.path, 'broken.jar')).writeAsStringSync('not a zip');
     final mods = await scanInstalledMods(tmp.path);
-    expect(mods.map((m) => m.fileName).toSet(), {'malilib-old.jar.disabled', 'broken.jar'});
-    final m = mods.firstWhere((m) => m.fileName == 'malilib-old.jar.disabled');
+    expect(mods.map((m) => m.fileName).toSet(), {'malilib.jar', 'broken.jar'});
+    final m = mods.firstWhere((m) => m.fileName == 'malilib.jar');
     expect(m.modIds, {'malilib'});
     expect(m.sha1, sha1.convert(bytes).toString());
   });
