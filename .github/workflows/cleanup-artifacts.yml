@@ -1,6 +1,9 @@
 name: Clean up old Actions artifacts
 
 on:
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
   workflow_run:
     workflows: ["pages build and deployment"]
     types: [completed]
