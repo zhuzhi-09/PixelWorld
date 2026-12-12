@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "generatedAt": "2026-12-12T17:55:37Z",
+  "generatedAt": "2026-12-12T18:09:40Z",
   "channels": {
     "stable": {
       "tag": "v0.3.4",
@@ -98,108 +98,108 @@
     },
     "nightly": {
       "tag": "nightly",
-      "name": "Pixel World Nightly (1bd8a8f)",
-      "body": "自动构建的测试版，来自 main 分支的 1bd8a8f54b14ae7b4488e4d1af60b5c56ee60a19，可能不稳定。\n\n## 更新日志\n\n- `1bd8a8f` Keep only latest nightly Actions artifacts\n\n- Windows（x64）：安装包（`*-windows-x64-setup.exe`）或便携版（`*-windows-x64-portable.zip`）\n- Windows（ARM64，测试版）：`*-windows-arm64-setup.exe` 或 `*-windows-arm64-portable.zip`，骁龙等 ARM 处理器的 Windows 电脑原生运行\n- 安卓：`*-android-arm64.apk`，需要 Android 8.0 及以上、64 位 ARM 处理器\n- macOS：`*-macos.dmg`，需要 macOS 12 及以上，Apple 芯片与 Intel 通用。没有经过 Apple 公证，首次打开时如果提示无法验证开发者，请到「系统设置 → 隐私与安全性」中点「仍要打开」\n- Linux（测试版）：需要 Ubuntu 24.04 及以上（glibc 2.39+）。x86_64 电脑选 `amd64` / `x86_64` / `x64`，ARM64 电脑选 `arm64` / `aarch64`\n  - `*.deb`：Debian/Ubuntu 安装包\n  - `*.rpm`：Fedora/openSUSE/RHEL 安装包\n  - `*.pkg.tar.zst`：Arch / CachyOS / Manjaro 安装包，`sudo pacman -U 文件名`\n  - `*.AppImage`：下载后 `chmod +x` 直接运行\n  - `*.tar.gz`：解压后运行 `PixelWorld/pcl_pw`\n\n本软件是第三方基于 PCL 二次创作的产物，与 PCL 及其作者无关，请勿就本软件的问题打扰 PCL 作者。",
+      "name": "Pixel World Nightly (23a58c9)",
+      "body": "自动构建的测试版，来自 main 分支的 23a58c9605314bd4dd4951c62ce99cfafec4c1b0，可能不稳定。\n\n## 更新日志\n\n- `23a58c9` Clean artifacts after Pages deployments\n\n- Windows（x64）：安装包（`*-windows-x64-setup.exe`）或便携版（`*-windows-x64-portable.zip`）\n- Windows（ARM64，测试版）：`*-windows-arm64-setup.exe` 或 `*-windows-arm64-portable.zip`，骁龙等 ARM 处理器的 Windows 电脑原生运行\n- 安卓：`*-android-arm64.apk`，需要 Android 8.0 及以上、64 位 ARM 处理器\n- macOS：`*-macos.dmg`，需要 macOS 12 及以上，Apple 芯片与 Intel 通用。没有经过 Apple 公证，首次打开时如果提示无法验证开发者，请到「系统设置 → 隐私与安全性」中点「仍要打开」\n- Linux（测试版）：需要 Ubuntu 24.04 及以上（glibc 2.39+）。x86_64 电脑选 `amd64` / `x86_64` / `x64`，ARM64 电脑选 `arm64` / `aarch64`\n  - `*.deb`：Debian/Ubuntu 安装包\n  - `*.rpm`：Fedora/openSUSE/RHEL 安装包\n  - `*.pkg.tar.zst`：Arch / CachyOS / Manjaro 安装包，`sudo pacman -U 文件名`\n  - `*.AppImage`：下载后 `chmod +x` 直接运行\n  - `*.tar.gz`：解压后运行 `PixelWorld/pcl_pw`\n\n本软件是第三方基于 PCL 二次创作的产物，与 PCL 及其作者无关，请勿就本软件的问题打扰 PCL 作者。",
       "prerelease": true,
-      "commit": "1bd8a8f54b14ae7b4488e4d1af60b5c56ee60a19",
-      "publishedAt": "2026-12-12T17:55:37Z",
+      "commit": "23a58c9605314bd4dd4951c62ce99cfafec4c1b0",
+      "publishedAt": "2026-12-12T18:09:39Z",
       "page": "https://github.com/zhuzhi-09/PixelWorld/releases/tag/nightly",
       "assets": [
         {
-          "name": "PixelWorld-nightly-1bd8a8f-android-arm64.apk",
-          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-nightly-1bd8a8f-android-arm64.apk",
-          "size": 50647586,
-          "sha256": "d359b5abd5368555bbe4e71db2933602c8f07f25993ce8fbdeba934a151e1109"
+          "name": "PixelWorld-nightly-23a58c9-android-arm64.apk",
+          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-nightly-23a58c9-android-arm64.apk",
+          "size": 50647578,
+          "sha256": "e07d516e2456b557cd1ab58a3e7995ac153a41e9b4aa0f164d4c0029a624ece4"
         },
         {
-          "name": "PixelWorld-nightly-1bd8a8f-linux-aarch64.AppImage",
-          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-nightly-1bd8a8f-linux-aarch64.AppImage",
+          "name": "PixelWorld-nightly-23a58c9-linux-aarch64.AppImage",
+          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-nightly-23a58c9-linux-aarch64.AppImage",
           "size": 13609480,
-          "sha256": "fddd46d3a609cede9f3964d6f4fdbabe352370e4917424ccf0d815ef3794e30d"
+          "sha256": "36d40b6680bd5f28975d7a421ab746200bb2bf5d91c42b2ad504b35f88e67d28"
         },
         {
-          "name": "PixelWorld-nightly-1bd8a8f-linux-aarch64.pkg.tar.zst",
-          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-nightly-1bd8a8f-linux-aarch64.pkg.tar.zst",
-          "size": 14309004,
-          "sha256": "7039403c50335b2ec9f8d61786245ade65d42e52828077eef835b36b66e3266c"
+          "name": "PixelWorld-nightly-23a58c9-linux-aarch64.pkg.tar.zst",
+          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-nightly-23a58c9-linux-aarch64.pkg.tar.zst",
+          "size": 14308548,
+          "sha256": "fa3967f14f17d6d43018236d66dce811eee5704a5fdb65af3892482b72a45d4c"
         },
         {
-          "name": "PixelWorld-nightly-1bd8a8f-linux-aarch64.rpm",
-          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-nightly-1bd8a8f-linux-aarch64.rpm",
-          "size": 14405391,
-          "sha256": "479108096a79f353b026d14fb509b1b6fbc9aec294a36698e90de633fece0cc2"
+          "name": "PixelWorld-nightly-23a58c9-linux-aarch64.rpm",
+          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-nightly-23a58c9-linux-aarch64.rpm",
+          "size": 14405382,
+          "sha256": "8a4e28aeffe540dd5158d40e6024d5810e6d84810440de07efa031bcf25d3c3d"
         },
         {
-          "name": "PixelWorld-nightly-1bd8a8f-linux-amd64.deb",
-          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-nightly-1bd8a8f-linux-amd64.deb",
-          "size": 12191738,
-          "sha256": "43c0b4804b5599520f20f3319c0e3ffec86740fe7ebda2147e1f389b4fd31afd"
+          "name": "PixelWorld-nightly-23a58c9-linux-amd64.deb",
+          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-nightly-23a58c9-linux-amd64.deb",
+          "size": 12193418,
+          "sha256": "3068725becdb7a6db7673279532a71b0db4a8cc25677bec37b6062441d727c4d"
         },
         {
-          "name": "PixelWorld-nightly-1bd8a8f-linux-arm64.deb",
-          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-nightly-1bd8a8f-linux-arm64.deb",
-          "size": 11844714,
-          "sha256": "77478d49aab674e05eea9c0d688a64efcee1fcb0c2344a5ffb3995f242f105f7"
+          "name": "PixelWorld-nightly-23a58c9-linux-arm64.deb",
+          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-nightly-23a58c9-linux-arm64.deb",
+          "size": 11844998,
+          "sha256": "371238d53a3dc6a3a980124f8f687cb2d0d796e307115e9011a26ed3632da39f"
         },
         {
-          "name": "PixelWorld-nightly-1bd8a8f-linux-arm64.tar.gz",
-          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-nightly-1bd8a8f-linux-arm64.tar.gz",
-          "size": 13917101,
-          "sha256": "771bf4c84b36b5bfd5237fb7f078b2281fb711cc1e90a5e9e2d152f5b5d2d4ca"
+          "name": "PixelWorld-nightly-23a58c9-linux-arm64.tar.gz",
+          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-nightly-23a58c9-linux-arm64.tar.gz",
+          "size": 13917139,
+          "sha256": "2e0c049c2967eb41e92b33f296207c005ce2022ea37ad246ee119e8afb13690a"
         },
         {
-          "name": "PixelWorld-nightly-1bd8a8f-linux-x64.tar.gz",
-          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-nightly-1bd8a8f-linux-x64.tar.gz",
-          "size": 14372078,
-          "sha256": "761fafe4fdcbe6935af3dcdf3adcd4f994281ddcf4be605021c05a2cb36ad85c"
+          "name": "PixelWorld-nightly-23a58c9-linux-x64.tar.gz",
+          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-nightly-23a58c9-linux-x64.tar.gz",
+          "size": 14372546,
+          "sha256": "267e1143fa370271e90453b69ca4ef8af10fb7661c1348722a78f448ac789419"
         },
         {
-          "name": "PixelWorld-nightly-1bd8a8f-linux-x86_64.AppImage",
-          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-nightly-1bd8a8f-linux-x86_64.AppImage",
+          "name": "PixelWorld-nightly-23a58c9-linux-x86_64.AppImage",
+          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-nightly-23a58c9-linux-x86_64.AppImage",
           "size": 14072312,
-          "sha256": "281ea27b949c0419b01480b63ed1691f7b46a0ffaa5acc678e8e4cd3e14e2dc2"
+          "sha256": "b9c15bb4ef71a8eebfb374eda70984d81c7b890edd0dc58450d1b5402bb46f1f"
         },
         {
-          "name": "PixelWorld-nightly-1bd8a8f-linux-x86_64.pkg.tar.zst",
-          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-nightly-1bd8a8f-linux-x86_64.pkg.tar.zst",
-          "size": 14719311,
-          "sha256": "86dd2415dd6ac7cc725baef3068dd5131edd15ddbdb3562288ab9cfeda5823c1"
+          "name": "PixelWorld-nightly-23a58c9-linux-x86_64.pkg.tar.zst",
+          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-nightly-23a58c9-linux-x86_64.pkg.tar.zst",
+          "size": 14719770,
+          "sha256": "a3b190645d54f4643e70334d12f2afe9f7fefc7afe2bc470644627081c154634"
         },
         {
-          "name": "PixelWorld-nightly-1bd8a8f-linux-x86_64.rpm",
-          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-nightly-1bd8a8f-linux-x86_64.rpm",
-          "size": 14813767,
-          "sha256": "0ca887a631b2df2d1befc15a90e8cb780bb8fc4161089f475d52ae7ff7794259"
+          "name": "PixelWorld-nightly-23a58c9-linux-x86_64.rpm",
+          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-nightly-23a58c9-linux-x86_64.rpm",
+          "size": 14813763,
+          "sha256": "f636b5de852010985c3e230e0dc3bb28acd27f8699a208403a4e5e4a9c1b8cd2"
         },
         {
-          "name": "PixelWorld-nightly-1bd8a8f-macos.dmg",
-          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-nightly-1bd8a8f-macos.dmg",
-          "size": 30426422,
-          "sha256": "2648f437326670991ab96b31cf7ec5839a30bcec4d41fc0160bf4ef3b8450456"
+          "name": "PixelWorld-nightly-23a58c9-macos.dmg",
+          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-nightly-23a58c9-macos.dmg",
+          "size": 30426572,
+          "sha256": "18d0c581c3b0f6ba1fb0abd4d290472b3c048a61454b1887d25166736086a0b8"
         },
         {
-          "name": "PixelWorld-nightly-1bd8a8f-windows-arm64-portable.zip",
-          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-nightly-1bd8a8f-windows-arm64-portable.zip",
-          "size": 16250914,
-          "sha256": "9a09ce2ce76f331037fe196ef455611c15b87d175f837aa6982edd82169d116c"
+          "name": "PixelWorld-nightly-23a58c9-windows-arm64-portable.zip",
+          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-nightly-23a58c9-windows-arm64-portable.zip",
+          "size": 16250993,
+          "sha256": "b70593edfeef2e12d1fd3bd33bad67a5b4a6a771eba60a8c23f183a363fcf6d7"
         },
         {
-          "name": "PixelWorld-nightly-1bd8a8f-windows-arm64-setup.exe",
-          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-nightly-1bd8a8f-windows-arm64-setup.exe",
+          "name": "PixelWorld-nightly-23a58c9-windows-arm64-setup.exe",
+          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-nightly-23a58c9-windows-arm64-setup.exe",
           "size": 16246784,
-          "sha256": "a1f3977745f88c73cced41f36a733fd4e9b9654a6482c697c78438c57e813b27"
+          "sha256": "33fb1c8fd465f5f3fe1a7b921f0be27ce3950eaddddbc619de7167f79c89edaa"
         },
         {
-          "name": "PixelWorld-nightly-1bd8a8f-windows-x64-portable.zip",
-          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-nightly-1bd8a8f-windows-x64-portable.zip",
-          "size": 17250995,
-          "sha256": "44b4b3f0e064d1434f5ecabfa360c86eaf7a60fc5c45f88b6f08583ed465d564"
+          "name": "PixelWorld-nightly-23a58c9-windows-x64-portable.zip",
+          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-nightly-23a58c9-windows-x64-portable.zip",
+          "size": 17250853,
+          "sha256": "a33fdd3fe09002fa3b326d3d6fbd6e9acb85608683bb95218ed7b04d457ec2f5"
         },
         {
-          "name": "PixelWorld-nightly-1bd8a8f-windows-x64-setup.exe",
-          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-nightly-1bd8a8f-windows-x64-setup.exe",
+          "name": "PixelWorld-nightly-23a58c9-windows-x64-setup.exe",
+          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-nightly-23a58c9-windows-x64-setup.exe",
           "size": 17245696,
-          "sha256": "a0b753c1803319022190cdcdbc8d7e2526f3e4486f39b80e9f621197ec98e10d"
+          "sha256": "ff77413e244577e738b7dba9ff33770533d3f8fa2773053131153f895825c743"
         }
       ]
     }
