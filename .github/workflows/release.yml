@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: release-${{ github.ref }}
@@ -393,3 +394,17 @@ jobs:
           git push origin HEAD:site
           # 用 GITHUB_TOKEN 推送不一定触发 Pages 构建，主动请求一次
           gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" >/dev/null || true
+      # 保留本次最新 Nightly Run 的全部平台构建产物。
+      # Release 附件保存在 Releases API 下，此处只删除 Actions artifacts。
+      - name: Remove older Actions artifacts
+        if: ${{ github.ref == 'refs/heads/main' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" \
+            --jq '.artifacts[] | select(.workflow_run.id != (env.GITHUB_RUN_ID | tonumber)) | .id' |
+          while IFS= read -r artifact_id; do
+            [ -n "$artifact_id" ] || continue
+            gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact_id"
+          done
