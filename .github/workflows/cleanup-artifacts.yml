@@ -1,0 +1,39 @@
+name: Clean up old Actions artifacts
+
+on:
+  workflow_run:
+    workflows: ["pages build and deployment"]
+    types: [completed]
+
+permissions:
+  actions: write
+
+jobs:
+  cleanup:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Keep the latest Nightly artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          latest_run=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/release.yml/runs?branch=main&status=success&per_page=100" \
+            --jq '[.workflow_runs[] | select(.event == "push" and .head_branch == "main")][0].id')
+          if [ -z "$latest_run" ] || [ "$latest_run" = "null" ]; then
+            echo "No successful main-branch Nightly run found; refusing to delete artifacts."
+            exit 1
+          fi
+
+          active_runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/release.yml/runs?branch=main&status=in_progress&per_page=100" \
+            --jq '.workflow_runs[].id' | paste -sd, -)
+          KEEP_RUN_IDS="$latest_run${active_runs:+,$active_runs}"
+          export KEEP_RUN_IDS
+
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" \
+            --jq '.artifacts[] | select((.workflow_run.id | tostring) as $id | (env.KEEP_RUN_IDS | split(",") | index($id)) == null) | .id' |
+          while IFS= read -r artifact_id; do
+            [ -n "$artifact_id" ] || continue
+            gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact_id"
+          done
