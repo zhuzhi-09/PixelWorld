@@ -53,12 +53,15 @@ class MainActivity : FlutterActivity() {
         }
         // 标题栏显示的电量与网络（启动器全屏时系统状态栏被隐藏）
         MethodChannel(messenger, "pclpw/device").setMethodCallHandler { call, result ->
-            // WLAN 设置里的代理（Dart 的网络请求不会自动使用）
+            // 系统为这个地址选择的代理（Dart 的网络请求不会自动使用）。自动配置（PAC）要执行脚本，放到后台线程
             if (call.method == "proxy") {
-                val proxy = getSystemService(ConnectivityManager::class.java).defaultProxy
-                return@setMethodCallHandler result.success(
-                    proxy?.let { mapOf("host" to it.host, "port" to it.port, "bypass" to it.exclusionList?.toList()) },
-                )
+                val uri = java.net.URI(call.arguments as String)
+                return@setMethodCallHandler background(result) {
+                    java.net.ProxySelector.getDefault()?.select(uri).orEmpty()
+                        .filter { it.type() == java.net.Proxy.Type.HTTP }
+                        .mapNotNull { it.address() as? java.net.InetSocketAddress }
+                        .map { mapOf("host" to it.hostString, "port" to it.port) }
+                }
             }
             if (call.method != "status") return@setMethodCallHandler result.notImplemented()
             val battery = getSystemService(BATTERY_SERVICE) as BatteryManager

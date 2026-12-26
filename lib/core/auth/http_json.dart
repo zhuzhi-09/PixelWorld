@@ -11,8 +11,9 @@ final _client = HttpClient()
   ..connectionTimeout = const Duration(seconds: 20)
   ..findProxy = SystemProxy.find;
 
-/// 连不上服务器（断网、域名解析失败、超时、安全连接失败等），区别于服务器明确拒绝
-class NetworkException implements Exception {
+/// 连不上服务器（断网、域名解析失败、超时、安全连接失败等），区别于服务器明确拒绝。
+/// 属于 [IOException]：断网时照常启动外置登录账户等处理靠它判断
+class NetworkException implements IOException {
   const NetworkException(this.host, this.reason);
 
   final String host;
@@ -73,7 +74,7 @@ Future<JsonResponse> requestJson(
   bool retry = false,
   bool Function()? cancelled,
 }) async {
-  await SystemProxy.refresh();
+  await SystemProxy.refresh(Uri.parse(url));
   final sw = Stopwatch()..start();
   for (var i = 0; ; i++) {
     try {

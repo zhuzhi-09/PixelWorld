@@ -9,6 +9,11 @@ abstract interface class LoginCommand {
   void cancel();
 }
 
+/// 失败后可以接着做完的登录：[canResume] 为 true 时再次 [execute] 同一个命令，不用让用户重新授权
+abstract interface class ResumableLogin implements LoginCommand {
+  bool get canResume;
+}
+
 /// 执行登录命令并保存结果（AppState.login）；界面通过它执行命令，测试中可以替换
 typedef LoginRunner = Future<Account> Function(LoginCommand command);
 

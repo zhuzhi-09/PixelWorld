@@ -97,7 +97,9 @@ class _DeviceLoginPanelState extends State<DeviceLoginPanel> with WidgetsBinding
   }
 
   void _start() {
-    final login = _login = widget.create(_onCode);
+    // 上次已经授权、只是后面断网了：接着用同一个登录
+    final last = _login;
+    final login = _login = last is ResumableLogin && last.canResume ? last : widget.create(_onCode);
     _code = null;
     _error = null;
     widget

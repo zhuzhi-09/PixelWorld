@@ -266,6 +266,7 @@ class McpHttpTransport extends McpTransport {
   static const _maxBytes = 8 << 20;
 
   Future<HttpClientResponse> _post(Map<String, dynamic> msg) async {
+    await SystemProxy.refresh(url);
     final req = await _client.postUrl(url).timeout(const Duration(seconds: 20));
     req.followRedirects = false;
     req.headers.contentType = ContentType.json;

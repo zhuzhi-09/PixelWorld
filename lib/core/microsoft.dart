@@ -19,8 +19,15 @@ OAuthClient _oauth(String clientId) =>
     OAuthClient(clientId: clientId.trim(), deviceEndpoint: '$_msAuth/devicecode', tokenEndpoint: '$_msAuth/token');
 
 /// 这里的请求都是用已有的令牌换取新令牌或查询，重复发送没有影响，连不上时自动重试
-Future<(int, Map<String, dynamic>)> _request(String method, String url, {Object? json, String? bearer}) async {
-  final r = await requestJson(method, url, json: json, bearer: bearer, retry: true);
+Future<(int, Map<String, dynamic>)> _request(
+  String method,
+  String url, {
+  Object? json,
+  String? bearer,
+  bool Function()? cancelled,
+}) async {
+  final r = await requestJson(method, url, json: json, bearer: bearer, retry: true, cancelled: cancelled);
+  if (cancelled?.call() ?? false) throw const LoginCancelled();
   return (r.status, r.map);
 }
 
@@ -40,19 +47,19 @@ Never _xboxError(int status, Map<String, dynamic> data, String url) {
   throw Exception(tr.microsoftRequestFailed(status, url, reason.isEmpty ? '' : '\n$reason'));
 }
 
-Future<Map<String, dynamic>> _postJson(String url, Object body) async {
-  final (status, data) = await _request('POST', url, json: body);
+Future<Map<String, dynamic>> _postJson(String url, Object body, bool Function()? cancelled) async {
+  final (status, data) = await _request('POST', url, json: body, cancelled: cancelled);
   if (status >= 400) _xboxError(status, data, url);
   return data;
 }
 
 /// 用微软令牌换取 Minecraft 令牌与档案
-Future<Account> _minecraftFromMs(String msAccess, String msRefresh) async {
+Future<Account> _minecraftFromMs(String msAccess, String msRefresh, [bool Function()? cancelled]) async {
   final xbl = await _postJson('https://user.auth.xboxlive.com/user/authenticate', {
     'Properties': {'AuthMethod': 'RPS', 'SiteName': 'user.auth.xboxlive.com', 'RpsTicket': 'd=$msAccess'},
     'RelyingParty': 'http://auth.xboxlive.com',
     'TokenType': 'JWT',
-  });
+  }, cancelled);
   final xsts = await _postJson('https://xsts.auth.xboxlive.com/xsts/authorize', {
     'Properties': {
       'SandboxId': 'RETAIL',
@@ -60,16 +67,17 @@ Future<Account> _minecraftFromMs(String msAccess, String msRefresh) async {
     },
     'RelyingParty': 'rp://api.minecraftservices.com/',
     'TokenType': 'JWT',
-  });
+  }, cancelled);
   final uhs = (((xbl['DisplayClaims'] as Map)['xui'] as List).first as Map)['uhs'];
   final mc = await _postJson('https://api.minecraftservices.com/authentication/login_with_xbox', {
     'identityToken': 'XBL3.0 x=$uhs;${xsts['Token']}',
-  });
+  }, cancelled);
   final mcToken = '${mc['access_token']}';
   final (status, profile) = await _request(
     'GET',
     'https://api.minecraftservices.com/minecraft/profile',
     bearer: mcToken,
+    cancelled: cancelled,
   );
   if (status == 404) throw Exception(tr.microsoftAccountDoesntOwnMinecraft);
   if (status >= 400) {
@@ -93,14 +101,14 @@ Future<Account> _minecraftFromMs(String msAccess, String msRefresh) async {
 /// 重新打开后用 [resume] 接着等同一个代码，不用重新登录
 ///
 /// 用户授权之后还要连 Xbox 和 Minecraft 换取令牌：这几步断网时保留授权结果，
-/// 点「重试」会接着换，不用重新去浏览器授权
-class MicrosoftLogin implements LoginCommand {
+/// 再次 [execute] 会接着换，不用重新去浏览器授权（[canResume]）
+class MicrosoftLogin implements ResumableLogin {
   MicrosoftLogin(
     this.clientId,
     this.onCode, {
     this.resume,
     @visibleForTesting OAuthClient? oauth,
-    @visibleForTesting Future<Account> Function(String msAccess, String msRefresh)? exchange,
+    @visibleForTesting Future<Account> Function(String msAccess, String msRefresh, bool Function() cancelled)? exchange,
   }) : _client = oauth ?? _oauth(clientId),
        _exchange = exchange ?? _minecraftFromMs;
 
@@ -110,23 +118,22 @@ class MicrosoftLogin implements LoginCommand {
   /// 启动器上次退出前还没完成的登录
   final PendingDeviceCode? resume;
   final OAuthClient _client;
-  final Future<Account> Function(String msAccess, String msRefresh) _exchange;
+  final Future<Account> Function(String msAccess, String msRefresh, bool Function() cancelled) _exchange;
   bool _cancelled = false;
 
-  /// 已经授权、但因为断网还没换到 Minecraft 令牌的登录（只放在内存里）
-  static ({String clientId, OAuthToken token})? _authorized;
+  /// 已经授权、但因为断网还没换到 Minecraft 令牌（只放在内存里，只属于这一次登录）
+  OAuthToken? _authorized;
+
+  @override
+  bool get canResume {
+    final t = _authorized;
+    return !_cancelled && t != null && t.expiresAt > DateTime.now().millisecondsSinceEpoch + 60000;
+  }
 
   @override
   void cancel() {
     _cancelled = true;
     _authorized = null;
-  }
-
-  OAuthToken? _takeAuthorized() {
-    final a = _authorized;
-    _authorized = null;
-    if (a == null || a.clientId != clientId.trim()) return null;
-    return a.token.expiresAt > DateTime.now().millisecondsSinceEpoch + 60000 ? a.token : null;
   }
 
   @override
@@ -135,7 +142,7 @@ class MicrosoftLogin implements LoginCommand {
     Future<void>? saving;
     try {
       final t =
-          _takeAuthorized() ??
+          (canResume ? _authorized : null) ??
           await _client.deviceLogin(
             _scope,
             onCode,
@@ -144,9 +151,17 @@ class MicrosoftLogin implements LoginCommand {
             onPending: (c) => saving = PendingMicrosoftLogin.save(clientId, c),
           );
       try {
-        return await _exchange(t.accessToken, '${t.refreshToken}');
+        final acc = await _exchange(t.accessToken, '${t.refreshToken}', () => _cancelled);
+        // 对话框已经关掉的登录不再添加账户
+        if (_cancelled) throw const LoginCancelled();
+        _authorized = null;
+        return acc;
       } on NetworkException {
-        if (!_cancelled) _authorized = (clientId: clientId.trim(), token: t);
+        if (_cancelled) throw const LoginCancelled();
+        _authorized = t;
+        rethrow;
+      } catch (_) {
+        _authorized = null;
         rethrow;
       }
     } finally {

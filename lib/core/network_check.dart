@@ -92,7 +92,7 @@ final _proxyClient = HttpClient()
 
 /// 测一个地址：延迟（首字节）和速度（最多读 512 KB）；[timeout] 内没完成算失败
 Future<NetResult> probe(String url, {Duration timeout = const Duration(seconds: 8), bool systemProxy = false}) async {
-  if (systemProxy) await SystemProxy.refresh();
+  if (systemProxy) await SystemProxy.refresh(Uri.parse(url));
   final sw = Stopwatch()..start();
   try {
     return await () async {

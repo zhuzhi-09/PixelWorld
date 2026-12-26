@@ -114,6 +114,7 @@ class OAuthClient {
     var interval = Duration(seconds: pending.interval);
     // 接着等之前的代码时先马上查一次：用户多半已经在浏览器里授权完了
     var first = resume != null;
+    NetworkException? offline;
     while (!pending.expired) {
       if (!first) await Future.any([Future<void>.delayed(interval), _wake.stream.first]);
       first = false;
@@ -129,10 +130,12 @@ class OAuthClient {
             'device_code': pending.deviceCode,
           },
         );
-      } on Exception {
+      } on Exception catch (e) {
         // 网络暂时不通（在后台被限制、切换网络等），下一轮再试
+        offline = e is NetworkException ? e : null;
         continue;
       }
+      offline = null;
       if (t.status >= 500) continue;
       switch (t.map['error']) {
         case 'authorization_pending':
@@ -150,6 +153,8 @@ class OAuthClient {
           throw Exception(tr.oauthSignFailed(_describe(t.map, t.status)));
       }
     }
+    // 到过期时还连不上：说明是网络问题，不是用户没有授权
+    if (offline != null) throw offline;
     throw Exception(tr.oauthSignTimedOutPlease);
   }
 
