@@ -238,18 +238,22 @@ class _ShellState extends State<Shell> {
                       removeTop: true,
                       removeRight: true,
                       removeBottom: true,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          _TopBar(
-                            page: _page,
-                            sub: _sub,
-                            onBack: () => setState(() => _sub = null),
-                            rootKey: _rootKey,
-                            splitX: _splitX,
-                          ),
-                          Expanded(child: pageView),
-                        ],
+                      // 挖孔在右边时背景照样铺过去，内容让开（左边由侧栏处理）
+                      child: Padding(
+                        padding: EdgeInsets.only(right: MediaQuery.paddingOf(context).right),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _TopBar(
+                              page: _page,
+                              sub: _sub,
+                              onBack: () => setState(() => _sub = null),
+                              rootKey: _rootKey,
+                              splitX: _splitX,
+                            ),
+                            Expanded(child: pageView),
+                          ],
+                        ),
                       ),
                     ),
                   ),

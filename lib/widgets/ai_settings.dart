@@ -364,11 +364,13 @@ Future<void> showAiSettingsDialog(BuildContext context, {String section = 'ai'})
   if (!isDesktop) {
     await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
-        builder: (context) => Scaffold(
-          appBar: AppBar(title: Text(context.l10n.aiSettingsAITroubleshootingSettings)),
-          body: ListView(
-            padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-            children: [AiSettingsForm(onSaved: () => Navigator.pop(context))],
+        builder: (context) => CutoutPage(
+          child: Scaffold(
+            appBar: AppBar(title: Text(context.l10n.aiSettingsAITroubleshootingSettings)),
+            body: ListView(
+              padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+              children: [AiSettingsForm(onSaved: () => Navigator.pop(context))],
+            ),
           ),
         ),
       ),
