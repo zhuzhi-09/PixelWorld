@@ -1,0 +1,272 @@
+/*
+ * 在 VitePress 默认主题上套用 Material Design 3 的形状、字阶和状态层。颜色见 tokens.css。
+ * 选择器前的 #app（搜索弹窗在 #app 外，用 body）用来盖过默认主题组件里的样式。
+ */
+
+/* ---------- 通用：状态层、键盘焦点、动效 ---------- */
+#app :is(
+  .VPNavBarMenuLink, .VPSocialLink, .DocSearch-Button, .VPNavBarHamburger, .VPFlyout > .button,
+  .VPSidebarItem .link, .VPLocalNav button, .VPLocalNav .top-link, .outline-link, .VPNavScreenMenuLink,
+  .edit-link-button, .pager-link, .card, .icon-card, summary
+),
+body .VPLocalSearchBox :is(.search-actions button, .result) {
+  --state: 0%;
+  background-image: linear-gradient(
+    color-mix(in srgb, currentColor var(--state), transparent),
+    color-mix(in srgb, currentColor var(--state), transparent)
+  );
+}
+@media (hover: hover) {
+  #app :is(
+    .VPNavBarMenuLink, .VPSocialLink, .DocSearch-Button, .VPNavBarHamburger, .VPFlyout > .button,
+    .VPSidebarItem .link, .VPLocalNav button, .VPLocalNav .top-link, .outline-link, .VPNavScreenMenuLink,
+    .edit-link-button, .pager-link, .card, .icon-card, summary
+  ):hover,
+  body .VPLocalSearchBox .search-actions button:not(:disabled):hover { --state: 8%; }
+}
+#app :is(
+  .VPNavBarMenuLink, .VPSocialLink, .DocSearch-Button, .VPNavBarHamburger, .VPFlyout > .button,
+  .VPSidebarItem .link, .VPLocalNav button, .VPLocalNav .top-link, .outline-link, .VPNavScreenMenuLink,
+  .edit-link-button, .pager-link, .card, .icon-card, summary
+):is(:focus-visible, :active),
+body .VPLocalSearchBox :is(.search-actions button, .result):is(:focus-visible, :active) { --state: 12%; }
+
+#app :is(a, button, input, summary, [tabindex="0"]):focus-visible,
+body .VPLocalSearchBox :is(button, .result):focus-visible {
+  outline: 3px solid var(--md-sys-color-primary); outline-offset: 2px;
+}
+/* 会被父元素裁切的地方，焦点框画在里面 */
+#app :is(.VPSidebarItem .link, .outline-link, .VPLocalNav button, .VPLocalNav .top-link, summary, table):focus-visible,
+body .VPLocalSearchBox .result:focus-visible { outline-offset: -3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: .01ms !important; animation-duration: .01ms !important; scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- 顶部应用栏：滚动后换成高一级的 surface ---------- */
+#app .VPNavBar {
+  --vp-nav-bg-color: transparent;
+  background-color: var(--md-sys-color-surface);
+  transition: background-color var(--md-motion);
+}
+/* has-sidebar 与 top 都在页面激活后才加上，一起判断可以避免打开页面时闪一下 */
+#app .VPNavBar.has-sidebar:not(.top, .screen-open) { background-color: var(--md-sys-color-surface-container); }
+#app .VPNavBar.screen-open { border-bottom: 0; }
+#app .VPNavBar .divider,
+#app .VPNavBar .appearance::before,
+#app .VPNavBar .social-links::before { display: none; }
+#app .VPNavBarTitle .title { border: 0; gap: 12px; font-size: 22px; line-height: 28px; font-weight: 400; }
+#app .VPNavBarTitle .logo { margin: 0; border-radius: var(--md-sys-shape-small); }
+#app .VPNavBarMenu { gap: 4px; margin-right: 12px; }
+#app .VPNavBarMenuLink {
+  height: 40px; padding: 0 16px; line-height: 20px; border-radius: var(--md-sys-shape-full);
+  color: var(--md-sys-color-primary); letter-spacing: .1px;
+}
+#app .VPNavBarMenuLink.active {
+  background-color: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container);
+}
+#app .VPNavBarSocialLinks { margin: 0 -8px 0 8px; }
+#app .VPSocialLink { width: 40px; height: 40px; border-radius: var(--md-sys-shape-full); }
+#app .VPFlyout > .button { width: 40px; height: 40px; justify-content: center; padding: 0; border-radius: var(--md-sys-shape-full); }
+#app .VPNavBarHamburger { width: 40px; height: 40px; border-radius: var(--md-sys-shape-full); }
+#app .VPMenu {
+  border: 0; border-radius: var(--md-sys-shape-medium);
+  background: var(--md-sys-color-surface-container); box-shadow: var(--md-elevation-2);
+}
+#app .VPMenu .group + .group { border: 0; }
+
+/* 深浅色开关：MD3 Switch，52 × 32 */
+#app .VPSwitchAppearance {
+  width: 52px; height: 32px; border: 2px solid var(--md-sys-color-outline); border-radius: var(--md-sys-shape-full);
+  background: var(--md-sys-color-surface-container-highest);
+}
+#app .VPSwitchAppearance .check { top: 2px; left: 2px; width: 24px; height: 24px; background: var(--md-sys-color-outline); box-shadow: none; }
+#app .VPSwitchAppearance .icon { width: 24px; height: 24px; }
+#app .VPSwitchAppearance .icon [class^='vpi-'] { top: 4px; left: 4px; width: 16px; height: 16px; color: var(--md-sys-color-surface-container-highest); }
+.dark #app .VPSwitchAppearance { background: var(--md-sys-color-primary); border-color: var(--md-sys-color-primary); }
+.dark #app .VPSwitchAppearance .check { transform: translateX(20px); background: var(--md-sys-color-on-primary); }
+.dark #app .VPSwitchAppearance .icon [class^='vpi-'] { color: var(--md-sys-color-on-primary-container); }
+
+/* ---------- 搜索框 ---------- */
+#app .DocSearch-Button { width: 40px; height: 40px; border: 0; border-radius: var(--md-sys-shape-full); }
+#app .DocSearch-Button .DocSearch-Search-Icon { width: 20px; height: 20px; color: var(--md-sys-color-on-surface-variant); }
+@media (min-width: 768px) {
+  #app #local-search { width: min(100%, 320px); margin-right: 16px; }
+  #app .DocSearch-Button {
+    width: 100%; padding: 0 16px; justify-content: space-between;
+    background-color: var(--md-sys-color-surface-container-high);
+  }
+  #app .DocSearch-Button .DocSearch-Search-Icon { top: 0; margin-right: 12px; }
+  #app .DocSearch-Button .DocSearch-Button-Placeholder { margin: 0; font-size: 14px; font-weight: 400; }
+  #app .DocSearch-Button .DocSearch-Button-Key { margin: 0; border: 0; }
+}
+
+/* ---------- 搜索弹窗 ---------- */
+body .VPLocalSearchBox .shell { padding: 16px; border-radius: var(--md-sys-shape-extra-large); }
+body .VPLocalSearchBox .search-bar {
+  height: 56px; padding: 0 12px; border: 0; border-radius: var(--md-sys-shape-full);
+  background: var(--md-sys-color-surface-container-highest);
+}
+body .VPLocalSearchBox .search-bar:focus-within { box-shadow: inset 0 0 0 2px var(--md-sys-color-primary); }
+body .VPLocalSearchBox .search-actions button { width: 40px; height: 40px; padding: 11px; flex: none; border-radius: var(--md-sys-shape-full); }
+body .VPLocalSearchBox .results { gap: 4px; }
+body .VPLocalSearchBox .result { border: 0; border-radius: var(--md-sys-shape-large); line-height: 20px; }
+body .VPLocalSearchBox .result > div { margin: 14px 16px; }
+body .VPLocalSearchBox .result.selected { background-color: var(--md-sys-color-secondary-container); }
+body .VPLocalSearchBox .result.selected :is(.titles, .title-icon) { color: var(--md-sys-color-on-secondary-container) !important; }
+body .VPLocalSearchBox .title-icon { opacity: 1; }
+body .VPLocalSearchBox .excerpt { opacity: 1; }
+body .VPLocalSearchBox .excerpt .vp-doc { color: var(--md-sys-color-on-surface-variant); }
+body .VPLocalSearchBox .search-keyboard-shortcuts { opacity: 1; padding: 0 16px; color: var(--md-sys-color-on-surface-variant); }
+body .VPLocalSearchBox .search-keyboard-shortcuts kbd { border: 0; box-shadow: none; background: var(--md-sys-color-surface-container-highest); }
+@media (max-width: 767px) {
+  body .VPLocalSearchBox .shell { border-radius: 0; }
+}
+
+/* ---------- 侧边栏：当前页用胶囊形指示器 ---------- */
+#app .VPSidebar { box-shadow: none; }
+#app .VPSidebar .group + .group { border: 0; }
+#app .VPSidebarItem.level-0 { padding-bottom: 8px; }
+#app .VPSidebarItem.level-0 > .item > .text {
+  padding: 12px 0 8px; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: .5px; color: var(--md-sys-color-on-surface-variant);
+}
+#app .VPSidebarItem .link { margin: 0 -16px; padding: 0 16px; border-radius: var(--md-sys-shape-full); }
+#app .VPSidebarItem .link > .text { padding: 8px 0; color: var(--md-sys-color-on-surface-variant); }
+#app .VPSidebarItem.is-active > .item > .link { background-color: var(--md-sys-color-secondary-container); }
+#app .VPSidebarItem.is-active > .item > .link > .text { color: var(--md-sys-color-on-secondary-container); font-weight: 600; }
+@media (max-width: 959px) {
+  #app .VPSidebar {
+    padding-top: 16px; background-color: var(--md-sys-color-surface-container-low);
+    border-radius: 0 var(--md-sys-shape-large) var(--md-sys-shape-large) 0;
+  }
+  #app .VPSidebarItem .link > .text { padding: 12px 0; }
+}
+
+/* ---------- 本页目录 ---------- */
+#app .VPDocAsideOutline .content { border: 0; }
+#app .VPDocAsideOutline .outline-marker { left: 12px; width: 3px; }
+#app .outline-link { padding: 0 12px; margin-left: -4px; border-radius: var(--md-sys-shape-full); }
+#app .outline-link.active { color: var(--md-sys-color-primary); }
+#app .VPDocAsideOutline .outline-title { padding-left: 8px; }
+
+/* ---------- 手机端：目录栏和菜单 ---------- */
+#app .VPLocalNav { border: 0; background-color: var(--md-sys-color-surface-container); }
+#app .VPLocalNav .container { padding: 4px 12px; }
+#app .VPLocalNav .menu, #app .VPLocalNavOutlineDropdown > button {
+  height: 40px; padding: 0 12px; border-radius: var(--md-sys-shape-full); font-size: 14px; line-height: 20px;
+}
+#app .VPLocalNavOutlineDropdown { padding: 0; }
+#app .VPLocalNavOutlineDropdown .items {
+  top: 52px; display: block; padding: 8px; border: 0; border-radius: var(--md-sys-shape-large);
+  background: var(--md-sys-color-surface-container-high); box-shadow: var(--md-elevation-2);
+}
+#app .VPLocalNavOutlineDropdown :is(.header, .outline) { padding: 0; background: none; }
+#app .VPLocalNavOutlineDropdown :is(.top-link, .outline-link) { margin: 0; padding: 0 16px; line-height: 44px; border-radius: var(--md-sys-shape-full); }
+#app .VPNavScreen .container { padding-top: 8px; }
+#app .VPNavScreenMenuLink { border: 0; padding: 16px; border-radius: var(--md-sys-shape-full); font-size: 16px; }
+#app .VPNavScreenAppearance { padding: 12px 16px; border-radius: var(--md-sys-shape-large); }
+#app .VPNavScreenAppearance .text { font-size: 14px; }
+
+/* ---------- 正文 ---------- */
+.vp-doc { letter-spacing: .25px; }
+.vp-doc h1 { font-size: 32px; line-height: 40px; font-weight: 400; letter-spacing: 0; }
+.vp-doc h2 { margin: 40px 0 12px; padding: 0; border: 0; font-size: 24px; line-height: 32px; font-weight: 400; letter-spacing: 0; }
+.vp-doc h2 .header-anchor { top: 0; }
+.vp-doc h3 { margin: 28px 0 8px; font-size: 18px; line-height: 26px; letter-spacing: 0; }
+.vp-doc .lead { color: var(--md-sys-color-on-surface-variant); }
+.vp-doc code { letter-spacing: 0; }
+.vp-doc :not(pre) > code { border-radius: 6px; }
+
+/* 表格：整体一块 surface，只留横线 */
+.vp-doc table { border-radius: var(--md-sys-shape-large); background: var(--md-sys-color-surface-container-low); }
+.vp-doc tr, .vp-doc tr:nth-child(2n) { background: none; border: 0; }
+.vp-doc th, .vp-doc td { border: 0; padding: 12px 16px; vertical-align: top; }
+.vp-doc th { background: none; white-space: nowrap; }
+.vp-doc tbody td { border-top: 1px solid var(--md-sys-color-outline-variant); }
+/* 文件名、字段名不拆行，放不下时表格横向滚动 */
+.vp-doc td code { white-space: nowrap; }
+.vp-doc td { min-width: 8em; }
+
+.vp-doc div[class*='language-'] { margin: 16px 0; border-radius: var(--md-sys-shape-large); }
+.vp-doc [class*='language-'] > button.copy {
+  border: 0; border-radius: var(--md-sys-shape-full); background-color: var(--md-sys-color-surface-container-high);
+}
+.vp-doc [class*='language-'] > button.copy:is(:hover, .copied) { background-color: var(--md-sys-color-surface-container-highest); }
+.vp-doc [class*='language-'] > button.copy.copied { border-radius: var(--md-sys-shape-full); }
+.vp-doc [class*='language-'] > button.copy.copied::before {
+  border: 0; border-radius: var(--md-sys-shape-full); transform: translateX(calc(-100% - 8px));
+  background-color: var(--md-sys-color-surface-container-highest);
+}
+.vp-doc [class*='language-'] > span.lang { top: 8px; right: 16px; }
+
+/* 提示框：图标用 CSS 画，不写进 HTML，启动器读到的内容不受影响 */
+.vp-doc .callout { --icon: url(/icons/material/info_outline.svg); position: relative; padding: 16px 20px 16px 56px; border: 0; border-radius: var(--md-sys-shape-large); }
+.vp-doc .callout.tip { --icon: url(/icons/material/lightbulb_outline.svg); }
+.vp-doc .callout.warning { --icon: url(/icons/material/warning_amber_rounded.svg); }
+.vp-doc .callout.danger { --icon: url(/icons/material/error_outline.svg); }
+.vp-doc .callout::before {
+  content: ""; position: absolute; top: 16px; left: 20px; width: 24px; height: 24px;
+  background: currentColor; -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat;
+}
+.vp-doc .callout p { margin: 0; }
+.vp-doc .callout p + p { margin-top: 8px; }
+.vp-doc .callout a { color: inherit; }
+.vp-doc .callout code { color: inherit; background: color-mix(in srgb, currentColor 10%, transparent); }
+
+.vp-doc details.custom-block {
+  margin: 8px 0; padding: 0; border: 0; border-radius: var(--md-sys-shape-large); overflow: hidden;
+  background: var(--md-sys-color-surface-container-low); color: var(--md-sys-color-on-surface-variant);
+}
+.vp-doc details.custom-block summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  min-height: 56px; margin: 0; padding: 12px 20px; list-style: none; font-weight: 500; color: var(--md-sys-color-on-surface);
+}
+.vp-doc details.custom-block summary::-webkit-details-marker { display: none; }
+.vp-doc details.custom-block summary::after {
+  content: ""; flex: none; width: 24px; height: 24px; background: var(--md-sys-color-on-surface-variant);
+  -webkit-mask: url(/icons/material/expand_more.svg) center / contain no-repeat; mask: url(/icons/material/expand_more.svg) center / contain no-repeat;
+  transition: transform var(--md-motion);
+}
+.vp-doc details.custom-block[open] summary::after { transform: rotate(180deg); }
+.vp-doc details.custom-block > :not(summary) { margin: 0; padding: 4px 20px 16px; }
+
+/* 总览页的卡片 */
+.vp-doc .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin: 24px 0; }
+.vp-doc :is(.card, .icon-card) {
+  display: flex; flex-direction: column; background-color: var(--md-sys-color-surface-container-low);
+  color: var(--md-sys-color-on-surface); font-weight: 400; text-decoration: none;
+}
+.vp-doc .card { gap: 8px; padding: 20px; border-radius: var(--md-sys-shape-large); }
+.vp-doc .card .icon {
+  display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 8px;
+  border-radius: var(--md-sys-shape-large); background: var(--md-sys-color-primary-container);
+}
+.vp-doc .card .icon img { width: 24px; height: 24px; }
+.vp-doc .card .t { font-weight: 500; line-height: 24px; }
+.vp-doc .card .d { color: var(--md-sys-color-on-surface-variant); font-size: 14px; line-height: 20px; }
+
+/* 图标素材页 */
+.vp-doc .icon-filter {
+  width: 100%; max-width: 360px; height: 48px; padding: 0 20px; border-radius: var(--md-sys-shape-full);
+  background: var(--md-sys-color-surface-container-high);
+}
+.vp-doc .icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(122px, 1fr)); gap: 8px; margin: 16px 0 28px; }
+.vp-doc .icon-card { align-items: center; gap: 6px; padding: 16px 8px; border-radius: var(--md-sys-shape-medium); text-align: center; overflow-wrap: anywhere; }
+.vp-doc .icon-card img { width: 28px; height: 28px; }
+.vp-doc .icon-name { font-size: 12px; line-height: 16px; font-weight: 500; }
+.vp-doc .icon-file { font-size: 11px; line-height: 14px; color: var(--md-sys-color-on-surface-variant); }
+/* 黑色的图标在深色模式下反色 */
+.dark .vp-doc :is(.icon-card.mono, .card .icon) img { filter: invert(1); }
+
+/* ---------- 翻页与页脚 ---------- */
+#app .edit-link-button { width: fit-content; height: 40px; margin-left: -12px; padding: 0 12px; border-radius: var(--md-sys-shape-full); }
+#app .prev-next { border: 0; padding-top: 0; }
+#app .pager-link { padding: 14px 20px; border: 0; border-radius: var(--md-sys-shape-large); background-color: var(--md-sys-color-surface-container-low); }
+#app .pager-link .title { margin-top: 2px; font-size: 16px; line-height: 24px; }
+/* 默认主题在有侧边栏时隐藏页脚，这里显示出来：页脚有许可和「非官方」声明 */
+#app .VPFooter.has-sidebar { display: block; }
+@media (min-width: 960px) {
+  #app .VPFooter.has-sidebar { padding-left: calc(var(--vp-sidebar-width) + 24px); }
+}
