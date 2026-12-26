@@ -33,4 +33,23 @@ void main() {
     await cfg.update({'bgPanelOpacity': .5}, persist: false);
     expect(cfg.raw['bgPanelOpacity'], .5);
   });
+
+  group('默认主题色改为蓝色', () {
+    const blue = LauncherConfig.defaultThemeColor, oldGreen = 0xFF2F6B4F;
+    File file() => File(p.join(dir.path, 'config.json'));
+    void write(Map<String, dynamic> saved) => file().writeAsStringSync(jsonEncode(saved));
+
+    test('新用户是蓝色', () {
+      if (file().existsSync()) file().deleteSync();
+      expect(LauncherConfig.load().themeColor, blue);
+      expect(blue, 0xFF1370F3);
+    });
+
+    test('老用户保持原来的颜色，包括以前默认的绿色', () {
+      for (final color in [oldGreen, 0xFFC42B2B]) {
+        write({'themeColor': color});
+        expect(LauncherConfig.load().themeColor, color);
+      }
+    });
+  });
 }
