@@ -27,7 +27,7 @@ const _mono = TextStyle(
 Future<void> showFileViewer(BuildContext context, File file) {
   final viewer = FileViewer(file: file);
   if (!isDesktop) {
-    return Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => viewer));
+    return Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => CutoutPage(child: viewer)));
   }
   return showDialog<void>(
     context: context,

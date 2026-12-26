@@ -49,12 +49,14 @@ Future<String?> pickFile(
   }
   return Navigator.of(context).push<String>(
     MaterialPageRoute(
-      builder: (_) => FileManagerPage(
-        start: start ?? mobileDownloadDir,
-        mode: FilePickMode.file,
-        extensions: extensions,
-        confirm: confirm,
-        label: label,
+      builder: (_) => CutoutPage(
+        child: FileManagerPage(
+          start: start ?? mobileDownloadDir,
+          mode: FilePickMode.file,
+          extensions: extensions,
+          confirm: confirm,
+          label: label,
+        ),
       ),
     ),
   );
@@ -80,8 +82,14 @@ Future<String?> pickSavePath(
   }
   return Navigator.of(context).push<String>(
     MaterialPageRoute(
-      builder: (_) =>
-          FileManagerPage(start: start ?? mobileDownloadDir, mode: FilePickMode.save, saveName: name, label: label),
+      builder: (_) => CutoutPage(
+        child: FileManagerPage(
+          start: start ?? mobileDownloadDir,
+          mode: FilePickMode.save,
+          saveName: name,
+          label: label,
+        ),
+      ),
     ),
   );
 }
@@ -142,7 +150,9 @@ class FileManagerPage extends StatefulWidget {
   bool get pick => mode != FilePickMode.none;
 
   static Route<String> route(String start, {bool pick = false, String? confirm}) => MaterialPageRoute(
-    builder: (_) => FileManagerPage(start: start, pick: pick, confirm: confirm),
+    builder: (_) => CutoutPage(
+      child: FileManagerPage(start: start, pick: pick, confirm: confirm),
+    ),
   );
 
   @override

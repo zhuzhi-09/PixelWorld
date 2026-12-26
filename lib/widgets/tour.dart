@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -267,7 +269,7 @@ class _TourState extends State<_Tour> {
     Widget layer(Rect? r) => CustomPaint(
       painter: _Spotlight(r, scheme.primary),
       child: CustomSingleChildLayout(
-        delegate: _CardPlacement(r),
+        delegate: _CardPlacement(r, MediaQuery.paddingOf(context).right),
         child: _Card(
           step: step,
           index: _i,
@@ -341,20 +343,26 @@ class _Spotlight extends CustomPainter {
 
 /// 卡片放在目标旁边空间最大的一侧：侧栏的目标放右边，其他的放下面或上面；没有目标时居中
 class _CardPlacement extends SingleChildLayoutDelegate {
-  _CardPlacement(this.target);
+  _CardPlacement(this.target, this.cutoutRight);
 
   final Rect? target;
+
+  /// 右侧挖孔的宽度，卡片不放进去
+  final double cutoutRight;
   static const _gap = 14.0, _margin = 12.0;
 
   @override
-  BoxConstraints getConstraintsForChild(BoxConstraints c) =>
-      BoxConstraints(maxWidth: (c.maxWidth - _margin * 2).clamp(0, 380), maxHeight: c.maxHeight - _margin * 2);
+  BoxConstraints getConstraintsForChild(BoxConstraints c) => BoxConstraints(
+    maxWidth: (c.maxWidth - cutoutRight - _margin * 2).clamp(0, 380),
+    maxHeight: c.maxHeight - _margin * 2,
+  );
 
   @override
-  Offset getPositionForChild(Size size, Size child) {
+  Offset getPositionForChild(Size full, Size child) {
+    final size = Size(full.width - cutoutRight, full.height);
     final t = target;
-    double clampX(double x) => x.clamp(_margin, size.width - child.width - _margin);
-    double clampY(double y) => y.clamp(_margin, size.height - child.height - _margin);
+    double clampX(double x) => x.clamp(_margin, math.max(_margin, size.width - child.width - _margin));
+    double clampY(double y) => y.clamp(_margin, math.max(_margin, size.height - child.height - _margin));
     if (t == null) return Offset((size.width - child.width) / 2, (size.height - child.height) / 2);
     final right = size.width - t.right - _gap - _margin;
     final below = size.height - t.bottom - _gap - _margin;
@@ -372,7 +380,7 @@ class _CardPlacement extends SingleChildLayoutDelegate {
   }
 
   @override
-  bool shouldRelayout(_CardPlacement old) => old.target != target;
+  bool shouldRelayout(_CardPlacement old) => old.target != target || old.cutoutRight != cutoutRight;
 }
 
 class _Card extends StatelessWidget {

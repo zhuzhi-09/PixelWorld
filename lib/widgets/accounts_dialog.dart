@@ -5,6 +5,7 @@ import '../core/accounts.dart';
 import '../core/microsoft.dart';
 import '../shell.dart' show ShellNav;
 import 'device_login_dialog.dart';
+import '../platform.dart';
 import 'yggdrasil_login_dialog.dart';
 import '../l10n/l10n.dart';
 
@@ -14,9 +15,11 @@ Future<void> showAccountsDialog(BuildContext context) async {
   if (nav != null) return nav.openSettings('accounts');
   await Navigator.of(context).push<void>(
     MaterialPageRoute(
-      builder: (context) => Scaffold(
-        appBar: AppBar(title: Text(context.l10n.oobeAccount)),
-        body: ListView(padding: const EdgeInsets.all(20), children: const [AccountsPanel()]),
+      builder: (context) => CutoutPage(
+        child: Scaffold(
+          appBar: AppBar(title: Text(context.l10n.oobeAccount)),
+          body: ListView(padding: const EdgeInsets.all(20), children: const [AccountsPanel()]),
+        ),
       ),
     ),
   );
