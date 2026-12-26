@@ -132,6 +132,7 @@ Future<_Response> _request(
   for (var hop = 0; hop < 6; hop++) {
     if (current.scheme != 'http' && current.scheme != 'https') throw ToolError('只支持 http / https 网址');
     if (isBlockedHost(current.host)) throw ToolError('不能访问本机或内网地址：${current.host}');
+    await SystemProxy.refresh(current);
     final req = await _client.openUrl(hop == 0 ? method : 'GET', current).timeout(const Duration(seconds: 20));
     req.followRedirects = false;
     if (userAgent != null) req.headers.set(HttpHeaders.userAgentHeader, userAgent);

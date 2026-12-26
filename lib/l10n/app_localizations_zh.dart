@@ -5322,6 +5322,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String httpJsonCantReachHost(Object host, Object reason) {
+    return '连不上 $host（$reason），请检查网络或代理设置后重试';
+  }
+
+  @override
   String oauthCantStartSign(Object status) {
     return '无法开始登录：$status';
   }
@@ -11454,6 +11459,11 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String yggdrasilConnectAuthorizationAccountHasExpired(Object typeLabel, Object name) {
     return '$typeLabel 帳戶 $name 的授權已過期，請在帳戶中重新登入';
+  }
+
+  @override
+  String httpJsonCantReachHost(Object host, Object reason) {
+    return '連不上 $host（$reason），請檢查網路或代理設定後重試';
   }
 
   @override

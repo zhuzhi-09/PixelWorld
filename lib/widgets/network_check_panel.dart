@@ -38,7 +38,7 @@ class _NetworkCheckPanelState extends State<NetworkCheckPanel> {
     });
     await Future.wait([
       for (final t in netTargets)
-        probe(t.url).then((r) {
+        probe(t.url, systemProxy: t.systemProxy).then((r) {
           if (mounted) setState(() => _results[t.id] = r);
         }),
     ]);

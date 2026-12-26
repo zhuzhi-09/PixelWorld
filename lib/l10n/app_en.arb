@@ -1504,6 +1504,7 @@
   "yggdrasilConnectDoesntSupportDeviceCode": "{name} doesn't support device code sign-in",
   "yggdrasilConnectNoProfileWasChosen": "No profile was chosen during authorization",
   "yggdrasilConnectAuthorizationAccountHasExpired": "The authorization for {typeLabel} account {name} has expired; sign in again under Accounts",
+  "httpJsonCantReachHost": "Can't reach {host} ({reason}). Check your network or proxy settings and try again",
   "oauthCantStartSign": "Can't start sign-in: {status}",
   "oauthAuthorizationDenied": "Authorization denied",
   "oauthSignTimedOutPlease": "Sign-in timed out; please try again",
