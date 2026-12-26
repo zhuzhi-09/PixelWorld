@@ -2131,6 +2131,8 @@ Future<void> showInstanceMenu(BuildContext context, AppState state, VoidCallback
     context: context,
     position: position,
     constraints: const BoxConstraints(minWidth: 280, maxWidth: 380, maxHeight: 460),
+    // 展开时背景逐渐变高、文字逐项淡入；实例多时文字比背景先出来，不裁剪会画到菜单外面
+    clipBehavior: Clip.antiAlias,
     items: [
       // 「管理全部实例」放在最上面，实例很多时不用滚到底
       PopupMenuItem(
