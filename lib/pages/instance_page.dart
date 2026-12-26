@@ -475,6 +475,7 @@ class _Setup extends StatefulWidget {
 class _SetupState extends State<_Setup> {
   late InstanceSettings _s;
   late final String _dir;
+  late ScaffoldMessengerState _messenger;
   List<JavaInfo> _javas = [];
 
   @override
@@ -489,14 +490,23 @@ class _SetupState extends State<_Setup> {
     }
   }
 
-  Future<void> _save(Map<String, Object> patch) async {
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _messenger = ScaffoldMessenger.of(context);
+  }
+
+  /// 返回是否保存成功。离开页面时输入框还会保存一次，所以页面关掉以后失败也要提示
+  Future<bool> _save(Map<String, Object> patch) async {
     try {
       await writeInstanceRaw(_dir, patch);
-      if (!mounted) return;
+      if (!mounted) return true;
       setState(() => _s = readInstanceSettings(_dir));
       if (patch.containsKey('VersionArgumentIndieV2')) await AppScope.read(context).refreshVersions();
+      return true;
     } catch (e) {
-      if (mounted) toast(context, errorText(e));
+      if (_messenger.mounted) toastOn(_messenger, errorText(e));
+      return false;
     }
   }
 
@@ -510,7 +520,8 @@ class _SetupState extends State<_Setup> {
     if (key == 'browse') {
       final path = await pickFile(context, label: 'Java', start: Platform.isAndroid ? AndroidStorage.root : null);
       if (path == null) return;
-      return _save({'VersionArgumentJavaSelect': serializeJava(JavaExist(path))});
+      await _save({'VersionArgumentJavaSelect': serializeJava(JavaExist(path))});
+      return;
     }
     final pref = switch (key) {
       'global' => const JavaGlobal(),
@@ -766,7 +777,7 @@ class _InstanceTextRow extends StatefulWidget {
   final String title;
   final String value;
   final String hint;
-  final ValueChanged<String> onSaved;
+  final Future<bool> Function(String) onSaved;
 
   @override
   State<_InstanceTextRow> createState() => _InstanceTextRowState();
@@ -779,10 +790,12 @@ class _InstanceTextRowState extends State<_InstanceTextRow> {
 
   void _save() {
     final text = _c.text;
-    if (text != _lastSaved) {
-      _lastSaved = text;
-      widget.onSaved(text);
-    }
+    if (text == _lastSaved) return;
+    _lastSaved = text;
+    // 没保存成功：下次离开输入框时再试
+    widget.onSaved(text).then((ok) {
+      if (!ok && _lastSaved == text) _lastSaved = widget.value;
+    });
   }
 
   @override

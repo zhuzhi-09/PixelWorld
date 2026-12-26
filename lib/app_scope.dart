@@ -13,8 +13,11 @@ class AppScope extends InheritedNotifier<AppState> {
 }
 
 /// 底部提示条
-void toast(BuildContext context, String text) {
-  ScaffoldMessenger.of(context)
+void toast(BuildContext context, String text) => toastOn(ScaffoldMessenger.of(context), text);
+
+/// 同 [toast]，用于页面可能已经关掉的情况：事先取好 [messenger]
+void toastOn(ScaffoldMessengerState messenger, String text) {
+  messenger
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(content: Text(text), behavior: SnackBarBehavior.floating, width: 420));
 }

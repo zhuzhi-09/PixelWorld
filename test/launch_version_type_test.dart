@@ -118,6 +118,45 @@ void main() {
 
     final args = buildArgs(_ctx(g: g, cfg: cfg, v: v));
     expect(args.contains('--versionType'), isFalse);
+    // 参数的值也要一起去掉，不能单独留在启动参数里
+    expect(args, isNot(anyElement(anyOf('release', r'${version_type}', '', '   '))));
+  });
+
+  test('写成 --versionType=值 的也一起处理；实例里只有空格时用全局设置', () async {
+    final cfg = LauncherConfig.load();
+    final v = VersionJson({
+      'id': '26.2',
+      'mainClass': 'net.minecraft.client.main.Main',
+      'arguments': {
+        'game': ['--versionType=release'],
+        'jvm': <dynamic>[],
+      },
+      'libraries': <dynamic>[],
+    });
+    List<String> types({String own = ''}) => [
+      for (final a in buildArgs(
+        _ctx(
+          g: g,
+          cfg: cfg,
+          v: v,
+          inst: _inst(versionType: own),
+        ),
+      ).indexed.where((e) => e.$2.startsWith('--versionType')))
+        a.$2,
+    ];
+    await cfg.update({'versionType': ''});
+    expect(types(), isEmpty);
+    await cfg.update({'versionType': 'Pixel World'});
+    expect(types(), ['--versionType']);
+    final args = buildArgs(
+      _ctx(
+        g: g,
+        cfg: cfg,
+        v: v,
+        inst: _inst(versionType: '  '),
+      ),
+    );
+    expect(_versionTypeValues(args), ['Pixel World']);
   });
 
   test('1.13+ JSON 缺少 --versionType 时自动补上，旧版无 --versionType 时不强行追加', () async {

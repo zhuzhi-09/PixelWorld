@@ -153,7 +153,8 @@ List<String> buildArgs(LaunchContext ctx) {
   cp.insertAll(0, ctx.classpathHead);
   cp.addAll(ctx.classpathTail);
 
-  final versionType = (inst.versionType.isNotEmpty ? inst.versionType : cfg.versionType).trim();
+  final ownVersionType = inst.versionType.trim();
+  final versionType = ownVersionType.isNotEmpty ? ownVersionType : cfg.versionType.trim();
   final assetsId = '${v.assetIndex?['id'] ?? v.assets ?? 'legacy'}';
   final vars = <String, String>{
     'auth_player_name': acc.name,
@@ -251,6 +252,10 @@ List<String> buildArgs(LaunchContext ctx) {
     if (game[i] == '--versionType') {
       hadVersionType = true;
       if (i + 1 < game.length) i++;
+      continue;
+    }
+    if (game[i].startsWith('--versionType=')) {
+      hadVersionType = true;
       continue;
     }
     filteredGame.add(game[i]);

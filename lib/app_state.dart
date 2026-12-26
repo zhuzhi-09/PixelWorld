@@ -538,6 +538,7 @@ class AppState extends ChangeNotifier {
       if (acc.type == AccountType.microsoft && !cfg.hintBuy) await config.update({'hintBuy': true});
       t.setStage(tr.appStateAnalyzeInstance);
       final info = await analyzeInstance(g, id);
+      await instanceWritesDone(g.versionDir(id));
       final inst = readInstanceSettings(g.versionDir(id));
       // 首次启动时决定并记录版本隔离
       final gameDir = await gameDirFor(g, info, cfg.isolationMode, persist: true);
