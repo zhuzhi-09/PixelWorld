@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -350,15 +352,17 @@ class _CardPlacement extends SingleChildLayoutDelegate {
   static const _gap = 14.0, _margin = 12.0;
 
   @override
-  BoxConstraints getConstraintsForChild(BoxConstraints c) =>
-      BoxConstraints(maxWidth: (c.maxWidth - _margin * 2).clamp(0, 380), maxHeight: c.maxHeight - _margin * 2);
+  BoxConstraints getConstraintsForChild(BoxConstraints c) => BoxConstraints(
+    maxWidth: (c.maxWidth - cutoutRight - _margin * 2).clamp(0, 380),
+    maxHeight: c.maxHeight - _margin * 2,
+  );
 
   @override
   Offset getPositionForChild(Size full, Size child) {
     final size = Size(full.width - cutoutRight, full.height);
     final t = target;
-    double clampX(double x) => x.clamp(_margin, size.width - child.width - _margin);
-    double clampY(double y) => y.clamp(_margin, size.height - child.height - _margin);
+    double clampX(double x) => x.clamp(_margin, math.max(_margin, size.width - child.width - _margin));
+    double clampY(double y) => y.clamp(_margin, math.max(_margin, size.height - child.height - _margin));
     if (t == null) return Offset((size.width - child.width) / 2, (size.height - child.height) / 2);
     final right = size.width - t.right - _gap - _margin;
     final below = size.height - t.bottom - _gap - _margin;

@@ -62,13 +62,18 @@ void main() {
       return w;
     }
 
+    // 扣掉挖孔后可用宽度 968，按 1000 宽排版：比例 .968，界面按 1168 / .968 的宽度排版再缩小
+    expect(await width(0, 200), moreOrLessEquals(1168 / .968, epsilon: .01));
     expect(await width(200, 0), await width(0, 200));
-    expect(await width(0, 200), greaterThan(1168), reason: '可用宽度只有 968，应该缩小界面');
+    expect(await width(0, 0), 1168, reason: '没有挖孔时宽度够用，不缩小');
   });
 
   testWidgets('全屏页面：底色铺满，内容让开左右挖孔', (tester) async {
     await pump(tester, const CutoutPage(child: SizedBox.expand(key: Key('content'))), left: 30, right: 78);
     expect(tester.getSize(find.byType(CutoutPage)), const Size(1168, 540));
+    final fill = find.descendant(of: find.byType(CutoutPage), matching: find.byType(ColoredBox)).first;
+    expect(tester.getSize(fill), const Size(1168, 540));
+    expect(tester.widget<ColoredBox>(fill).color, Theme.of(tester.element(fill)).colorScheme.surface);
     expect(tester.getRect(find.byKey(const Key('content'))), const Rect.fromLTRB(30, 0, 1090, 540));
   });
 }

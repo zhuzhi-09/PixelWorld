@@ -13,10 +13,10 @@ bool get nativeWindowButtons => Platform.isMacOS || Platform.isLinux;
 const macTrafficLightsWidth = 72.0;
 
 /// 「自动」界面缩放：手机按大约 1000 × 440 的尺寸排版（大屏不放大），电脑上为 100%。
-/// [size] 为没有缩放时的可用尺寸（逻辑像素）
-double autoUiScale(Size size) {
+/// [size] 为没有缩放时的可用尺寸（逻辑像素）；[mobile] 默认看当前平台
+double autoUiScale(Size size, {bool? mobile}) {
   // 桌面：窗口较小时整体缩到 0.9 倍，内容不至于挤在一起
-  if (isDesktop) return size.width < 1200 || size.height < 760 ? .9 : 1;
+  if (!(mobile ?? !isDesktop)) return size.width < 1200 || size.height < 760 ? .9 : 1;
   final s = min(size.width / 1000, size.height / 440);
   return s.clamp(.75, 1.0);
 }
@@ -46,7 +46,7 @@ class AppScale extends StatelessWidget {
         // 背景铺到挖孔那一侧但内容让开，算「自动」比例时也扣掉，
         // 这样手机倒过来拿（挖孔在左或在右）界面大小一样
         final cutout = mobile ? MediaQuery.paddingOf(context).horizontal : 0.0;
-        final s = scale > 0 ? scale : autoUiScale(Size(c.maxWidth - cutout, c.maxHeight));
+        final s = scale > 0 ? scale : autoUiScale(Size(c.maxWidth - cutout, c.maxHeight), mobile: mobile);
         if ((s - 1).abs() < .001) return child;
         final mq = MediaQuery.of(context);
         final size = Size(c.maxWidth / s, c.maxHeight / s);
