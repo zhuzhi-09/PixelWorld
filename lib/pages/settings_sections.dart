@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import '../core/network_check.dart';
@@ -119,20 +120,32 @@ class _TextRow extends StatefulWidget {
 
 class _TextRowState extends State<_TextRow> {
   late final _c = TextEditingController(text: widget.value);
+  late String _lastSaved = widget.value;
   late final FocusNode _focus = FocusNode()..addListener(() => _focus.hasFocus ? null : _save());
 
   void _save() {
-    if (_c.text != widget.value) widget.onSaved(_c.text);
+    final text = _c.text;
+    if (text != _lastSaved) {
+      _lastSaved = text;
+      widget.onSaved(text);
+    }
   }
 
   @override
   void didUpdateWidget(_TextRow old) {
     super.didUpdateWidget(old);
+    if (widget.value != old.value) _lastSaved = widget.value;
     if (!_focus.hasFocus && widget.value != _c.text) _c.text = widget.value;
   }
 
   @override
   void dispose() {
+    final pending = _c.text;
+    if (pending != _lastSaved) {
+      _lastSaved = pending;
+      final onSaved = widget.onSaved;
+      scheduleMicrotask(() => onSaved(pending));
+    }
     _c.dispose();
     _focus.dispose();
     super.dispose();
@@ -419,7 +432,7 @@ class LaunchSection extends StatelessWidget {
               icon: Icons.terminal,
               title: l.gameArgs,
               value: cfg.gameArgs,
-              hint: '--demo',
+              hint: l.gameArgsHint,
               wide: true,
               onSaved: (v) => set({'gameArgs': v}),
             ),

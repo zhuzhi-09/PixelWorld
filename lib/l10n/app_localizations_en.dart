@@ -647,6 +647,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gameArgs => 'Game arguments';
 
   @override
+  String get gameArgsHint => 'Leave empty for no extra arguments';
+
+  @override
   String get preLaunchCommand => 'Run a command before launch';
 
   @override

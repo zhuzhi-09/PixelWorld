@@ -624,6 +624,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get gameArgs => '游戏参数';
 
   @override
+  String get gameArgsHint => '留空则不附加额外参数';
+
+  @override
   String get preLaunchCommand => '启动前执行命令';
 
   @override
@@ -6761,6 +6764,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get gameArgs => '遊戲參數';
+
+  @override
+  String get gameArgsHint => '留空則不附加額外參數';
 
   @override
   String get preLaunchCommand => '啟動前執行命令';

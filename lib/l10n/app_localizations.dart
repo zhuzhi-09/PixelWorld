@@ -1267,6 +1267,12 @@ abstract class AppLocalizations {
   /// **'游戏参数'**
   String get gameArgs;
 
+  /// No description provided for @gameArgsHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'留空则不附加额外参数'**
+  String get gameArgsHint;
+
   /// No description provided for @preLaunchCommand.
   ///
   /// In zh, this message translates to:

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui' show PlatformDispatcher;
 
@@ -473,14 +474,14 @@ class _Setup extends StatefulWidget {
 
 class _SetupState extends State<_Setup> {
   late InstanceSettings _s;
+  late final String _dir;
   List<JavaInfo> _javas = [];
-
-  String get _dir => AppScope.read(context).paths.versionDir(widget.info.id);
 
   @override
   void initState() {
     super.initState();
-    _s = readInstanceSettings(AppScope.read(context).paths.versionDir(widget.info.id));
+    _dir = AppScope.read(context).paths.versionDir(widget.info.id);
+    _s = readInstanceSettings(_dir);
     if (Platform.isAndroid) {
       _javas = installedAndroidJavas();
     } else {
@@ -773,14 +774,32 @@ class _InstanceTextRow extends StatefulWidget {
 
 class _InstanceTextRowState extends State<_InstanceTextRow> {
   late final _c = TextEditingController(text: widget.value);
+  late String _lastSaved = widget.value;
   late final FocusNode _focus = FocusNode()..addListener(() => _focus.hasFocus ? null : _save());
 
   void _save() {
-    if (_c.text != widget.value) widget.onSaved(_c.text);
+    final text = _c.text;
+    if (text != _lastSaved) {
+      _lastSaved = text;
+      widget.onSaved(text);
+    }
+  }
+
+  @override
+  void didUpdateWidget(_InstanceTextRow old) {
+    super.didUpdateWidget(old);
+    if (widget.value != old.value) _lastSaved = widget.value;
+    if (!_focus.hasFocus && widget.value != _c.text) _c.text = widget.value;
   }
 
   @override
   void dispose() {
+    final pending = _c.text;
+    if (pending != _lastSaved) {
+      _lastSaved = pending;
+      final onSaved = widget.onSaved;
+      scheduleMicrotask(() => onSaved(pending));
+    }
     _c.dispose();
     _focus.dispose();
     super.dispose();
