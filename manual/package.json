@@ -1,0 +1,14 @@
+{
+  "name": "pixelworld-manual",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vitepress dev",
+    "build": "vitepress build && npm run check",
+    "check": "node scripts/check.mjs",
+    "preview": "vite preview --outDir ../docs --open /docs/"
+  },
+  "devDependencies": {
+    "vitepress": "1.6.4"
+  }
+}
