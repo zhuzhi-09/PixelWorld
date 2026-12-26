@@ -90,10 +90,14 @@ class _DeviceLoginPanelState extends State<DeviceLoginPanel> with WidgetsBinding
     if (widget.autoStart) _start();
   }
 
-  /// 从浏览器切回启动器时马上查一次，不用等下一个轮询间隔
+  /// 从浏览器切回启动器时马上查一次，不用等下一个轮询间隔。
+  /// 部分安卓系统会断开后台应用的网络：已经授权、只是在后台换令牌时断了网的，切回来自动接着登录
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) OAuthClient.wakeUp();
+    if (state != AppLifecycleState.resumed) return;
+    OAuthClient.wakeUp();
+    final last = _login;
+    if (_error != null && last is ResumableLogin && last.canResume) setState(_start);
   }
 
   void _start() {
