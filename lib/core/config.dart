@@ -74,7 +74,7 @@ class LauncherConfig extends ChangeNotifier {
     // 界面语言（AppLanguage.tag），默认跟随系统
     languageKey: 'system',
     // 主题色种子，按 MD3 生成整套浅色/深色配色
-    'themeColor': 0xFF2F6B4F,
+    'themeColor': defaultThemeColor,
     'selectedVersion': '',
     'selectedAccount': '',
     'msClientId': '',
@@ -146,6 +146,9 @@ class LauncherConfig extends ChangeNotifier {
   };
 
   static const languageKey = 'language';
+
+  /// 默认主题色（品牌蓝）。只影响新用户：设置是整份保存的，老用户配置里已有的颜色（包括以前默认的绿色）保持不变
+  static const defaultThemeColor = 0xFF1370F3;
 
   static File get _file => File(p.join(Paths.configDir, 'config.json'));
 
@@ -245,7 +248,7 @@ class LauncherConfig extends ChangeNotifier {
   int get concurrency => (_data['concurrency'] as num).toInt();
   String get themeMode => _get('themeMode');
   AppLanguage get language => AppLanguage.parse(_data[languageKey]);
-  int get themeColor => (_data['themeColor'] as num?)?.toInt() ?? 0xFF2F6B4F;
+  int get themeColor => (_data['themeColor'] as num?)?.toInt() ?? defaultThemeColor;
   String get selectedVersion => _get('selectedVersion');
   String get selectedAccount => _get('selectedAccount');
 

@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../l10n/l10n.dart';
 
 const _presetColors = <int>[
-  0xFF2F6B4F,
   0xFF1370F3,
+  0xFF2F6B4F,
   0xFF6B4FBB,
   0xFFB35C1E,
   0xFFC42B2B,

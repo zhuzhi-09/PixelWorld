@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:material_color_utilities/material_color_utilities.dart';
 
+import 'core/config.dart';
+
 /// Pixel World 的默认品牌色。用户可以在个性化里改成任意颜色，配色仍按 MD3 生成。
-const Color defaultThemeSeed = Color(0xFF2F6B4F);
+const Color defaultThemeSeed = Color(LauncherConfig.defaultThemeColor);
 const Color themeSeed = defaultThemeSeed;
 
 /// 主色保留原色的饱和度；第二、第三色和中性色都用同一色相，
