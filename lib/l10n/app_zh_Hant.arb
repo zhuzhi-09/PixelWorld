@@ -1504,6 +1504,7 @@
   "yggdrasilConnectDoesntSupportDeviceCode": "{name} 不支援裝置程式碼登入",
   "yggdrasilConnectNoProfileWasChosen": "授權時沒有選擇角色",
   "yggdrasilConnectAuthorizationAccountHasExpired": "{typeLabel} 帳戶 {name} 的授權已過期，請在帳戶中重新登入",
+  "httpJsonCantReachHost": "連不上 {host}（{reason}），請檢查網路或代理設定後重試",
   "oauthCantStartSign": "無法開始登入：{status}",
   "oauthAuthorizationDenied": "已拒絕授權",
   "oauthSignTimedOutPlease": "登入超時，請重試",

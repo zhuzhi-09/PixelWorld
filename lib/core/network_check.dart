@@ -3,6 +3,7 @@ import 'dart:io';
 
 import '../app_info.dart';
 import 'i18n/strings.dart';
+import 'net_proxy.dart';
 
 /// 网络检测：测各个服务能不能连上、多快。「自动选择」下载源用它在官方源和 BMCLAPI 之间选快的，
 /// 首次设置和「设置 → 下载」里的网络检测也用它。
@@ -33,12 +34,15 @@ class NetResult {
 
 /// 网络检测的一项：名称、用途和测试地址
 class NetTarget {
-  const NetTarget(this.id, this.name, this.purpose, this.url);
+  const NetTarget(this.id, this.name, this.purpose, this.url, {this.systemProxy = false});
 
   final String id;
   final String name;
   final String purpose;
   final String url;
+
+  /// 这项服务的请求走系统代理（登录）；检测时用同样的方式连，结果才对得上
+  final bool systemProxy;
 }
 
 /// 两个下载源测同一个文件（游戏版本列表，一百多 KB），速度可以直接比较
@@ -64,6 +68,7 @@ List<NetTarget> get netTargets => [
     tr.networkCheckMicrosoftSign,
     tr.networkCheckMicrosoftAccountSign,
     'https://login.microsoftonline.com/consumers/v2.0/.well-known/openid-configuration',
+    systemProxy: true,
   ),
   NetTarget('modrinth', 'Modrinth', tr.networkCheckModsModpacksResourcePacks, 'https://api.modrinth.com/v2/tag/loader'),
   NetTarget(
@@ -80,12 +85,18 @@ final _client = HttpClient()
   ..userAgent = '${AppInfo.name}/${AppInfo.version}'
   ..connectionTimeout = const Duration(seconds: 6);
 
+final _proxyClient = HttpClient()
+  ..userAgent = '${AppInfo.name}/${AppInfo.version}'
+  ..connectionTimeout = const Duration(seconds: 6)
+  ..findProxy = SystemProxy.find;
+
 /// 测一个地址：延迟（首字节）和速度（最多读 512 KB）；[timeout] 内没完成算失败
-Future<NetResult> probe(String url, {Duration timeout = const Duration(seconds: 8)}) async {
+Future<NetResult> probe(String url, {Duration timeout = const Duration(seconds: 8), bool systemProxy = false}) async {
+  if (systemProxy) await SystemProxy.refresh();
   final sw = Stopwatch()..start();
   try {
     return await () async {
-      final req = await _client.getUrl(Uri.parse(url));
+      final req = await (systemProxy ? _proxyClient : _client).getUrl(Uri.parse(url));
       final res = await req.close();
       final latency = sw.elapsed;
       if (res.statusCode >= 400) {

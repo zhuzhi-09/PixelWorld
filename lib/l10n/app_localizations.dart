@@ -9129,6 +9129,12 @@ abstract class AppLocalizations {
   /// **'{typeLabel} 账户 {name} 的授权已过期，请在账户中重新登录'**
   String yggdrasilConnectAuthorizationAccountHasExpired(Object typeLabel, Object name);
 
+  /// No description provided for @httpJsonCantReachHost.
+  ///
+  /// In zh, this message translates to:
+  /// **'连不上 {host}（{reason}），请检查网络或代理设置后重试'**
+  String httpJsonCantReachHost(Object host, Object reason);
+
   /// No description provided for @oauthCantStartSign.
   ///
   /// In zh, this message translates to:

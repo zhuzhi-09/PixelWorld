@@ -86,7 +86,15 @@ class OAuthClient {
     if (resume != null) {
       pending = resume;
     } else {
-      final r = await requestJson('POST', deviceEndpoint!, form: {'client_id': clientId, 'scope': scope});
+      // 多申请一次代码没有影响，连不上时可以重试
+      final r = await requestJson(
+        'POST',
+        deviceEndpoint!,
+        form: {'client_id': clientId, 'scope': scope},
+        retry: true,
+        cancelled: cancelled,
+      );
+      if (cancelled()) throw const LoginCancelled();
       final dc = r.map;
       if (!r.ok || dc['device_code'] == null) throw Exception(tr.oauthCantStartSign(_describe(dc, r.status)));
       pending = PendingDeviceCode(

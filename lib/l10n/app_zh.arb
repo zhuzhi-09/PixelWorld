@@ -1892,6 +1892,8 @@
   "yggdrasilConnectNoProfileWasChosen": "授权时没有选择角色",
   "yggdrasilConnectAuthorizationAccountHasExpired": "{typeLabel} 账户 {name} 的授权已过期，请在账户中重新登录",
   "@yggdrasilConnectAuthorizationAccountHasExpired": {"placeholders": {"typeLabel": {}, "name": {}}},
+  "httpJsonCantReachHost": "连不上 {host}（{reason}），请检查网络或代理设置后重试",
+  "@httpJsonCantReachHost": {"placeholders": {"host": {}, "reason": {}}},
   "oauthCantStartSign": "无法开始登录：{status}",
   "@oauthCantStartSign": {"placeholders": {"status": {}}},
   "oauthAuthorizationDenied": "已拒绝授权",

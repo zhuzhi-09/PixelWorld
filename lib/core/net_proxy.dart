@@ -1,6 +1,9 @@
+import 'dart:async';
 import 'dart:io';
 
-/// 系统代理。Dart 的 HttpClient 默认只认环境变量，不认 Windows / macOS 的系统代理设置，
+import 'package:flutter/services.dart';
+
+/// 系统代理。Dart 的 HttpClient 默认只认环境变量，不认 Windows / macOS 的系统代理设置和安卓的 WLAN 代理，
 /// 用户开着 Clash 等工具的「系统代理」时请求会直连而失败。这里读取系统设置，
 /// 返回给 [HttpClient.findProxy] 的字符串；代理连不上时回落直连。
 class SystemProxy {
@@ -8,6 +11,25 @@ class SystemProxy {
 
   static ({String? http, String? https, List<String> bypass})? _cached;
   static DateTime _readAt = DateTime.fromMillisecondsSinceEpoch(0);
+
+  static const _device = MethodChannel('pclpw/device');
+  static Future<void>? _refreshing;
+
+  /// 安卓的代理设置只能异步读取：发请求前先调用它，[find] 就能用上当前的设置。其他平台什么都不做
+  static Future<void> refresh() async {
+    if (!Platform.isAndroid || DateTime.now().difference(_readAt) < const Duration(seconds: 5)) return;
+    await (_refreshing ??= () async {
+      try {
+        final r = await _device.invokeMapMethod<String, Object?>('proxy').timeout(const Duration(seconds: 2));
+        _cached = parseAndroidProxy(r);
+      } catch (_) {
+        _cached = null;
+      } finally {
+        _readAt = DateTime.now();
+        _refreshing = null;
+      }
+    }());
+  }
 
   /// 用作 `HttpClient.findProxy`
   static String find(Uri uri) {
@@ -31,6 +53,10 @@ class SystemProxy {
   }
 
   static ({String? http, String? https, List<String> bypass})? _config() {
+    if (Platform.isAndroid) {
+      unawaited(refresh());
+      return _cached;
+    }
     // 用户可能随时开关代理，隔一会儿重新读一次
     if (DateTime.now().difference(_readAt) < const Duration(seconds: 30)) return _cached;
     _readAt = DateTime.now();
@@ -51,6 +77,14 @@ class SystemProxy {
     }
     return _cached;
   }
+}
+
+/// 解析安卓返回的代理设置（MainActivity 的 `pclpw/device` → `proxy`）；没有设置代理时为 null
+({String? http, String? https, List<String> bypass})? parseAndroidProxy(Map<String, Object?>? m) {
+  final host = m?['host'], port = m?['port'];
+  if (host is! String || host.isEmpty || port is! int || port <= 0) return null;
+  final bypass = m?['bypass'];
+  return (http: '$host:$port', https: '$host:$port', bypass: bypass is List ? bypass.whereType<String>().toList() : []);
 }
 
 /// 解析 `reg query ...\Internet Settings` 的输出

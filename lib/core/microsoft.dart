@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:path/path.dart' as p;
 
 import 'accounts.dart';
@@ -17,8 +18,9 @@ const _scope = 'XboxLive.signin offline_access';
 OAuthClient _oauth(String clientId) =>
     OAuthClient(clientId: clientId.trim(), deviceEndpoint: '$_msAuth/devicecode', tokenEndpoint: '$_msAuth/token');
 
+/// 这里的请求都是用已有的令牌换取新令牌或查询，重复发送没有影响，连不上时自动重试
 Future<(int, Map<String, dynamic>)> _request(String method, String url, {Object? json, String? bearer}) async {
-  final r = await requestJson(method, url, json: json, bearer: bearer);
+  final r = await requestJson(method, url, json: json, bearer: bearer, retry: true);
   return (r.status, r.map);
 }
 
@@ -89,32 +91,64 @@ Future<Account> _minecraftFromMs(String msAccess, String msRefresh) async {
 ///
 /// 取得的代码会保存下来（[PendingMicrosoftLogin]）：安卓上用户去浏览器授权时启动器可能被系统杀掉，
 /// 重新打开后用 [resume] 接着等同一个代码，不用重新登录
+///
+/// 用户授权之后还要连 Xbox 和 Minecraft 换取令牌：这几步断网时保留授权结果，
+/// 点「重试」会接着换，不用重新去浏览器授权
 class MicrosoftLogin implements LoginCommand {
-  MicrosoftLogin(this.clientId, this.onCode, {this.resume});
+  MicrosoftLogin(
+    this.clientId,
+    this.onCode, {
+    this.resume,
+    @visibleForTesting OAuthClient? oauth,
+    @visibleForTesting Future<Account> Function(String msAccess, String msRefresh)? exchange,
+  }) : _client = oauth ?? _oauth(clientId),
+       _exchange = exchange ?? _minecraftFromMs;
 
   final String clientId;
   final void Function(DeviceCode) onCode;
 
   /// 启动器上次退出前还没完成的登录
   final PendingDeviceCode? resume;
+  final OAuthClient _client;
+  final Future<Account> Function(String msAccess, String msRefresh) _exchange;
   bool _cancelled = false;
 
+  /// 已经授权、但因为断网还没换到 Minecraft 令牌的登录（只放在内存里）
+  static ({String clientId, OAuthToken token})? _authorized;
+
   @override
-  void cancel() => _cancelled = true;
+  void cancel() {
+    _cancelled = true;
+    _authorized = null;
+  }
+
+  OAuthToken? _takeAuthorized() {
+    final a = _authorized;
+    _authorized = null;
+    if (a == null || a.clientId != clientId.trim()) return null;
+    return a.token.expiresAt > DateTime.now().millisecondsSinceEpoch + 60000 ? a.token : null;
+  }
 
   @override
   Future<Account> execute() async {
     if (clientId.trim().isEmpty) throw Exception(tr.microsoftSetAzureAppClient);
     Future<void>? saving;
     try {
-      final t = await _oauth(clientId).deviceLogin(
-        _scope,
-        onCode,
-        cancelled: () => _cancelled,
-        resume: resume,
-        onPending: (c) => saving = PendingMicrosoftLogin.save(clientId, c),
-      );
-      return await _minecraftFromMs(t.accessToken, '${t.refreshToken}');
+      final t =
+          _takeAuthorized() ??
+          await _client.deviceLogin(
+            _scope,
+            onCode,
+            cancelled: () => _cancelled,
+            resume: resume,
+            onPending: (c) => saving = PendingMicrosoftLogin.save(clientId, c),
+          );
+      try {
+        return await _exchange(t.accessToken, '${t.refreshToken}');
+      } on NetworkException {
+        if (!_cancelled) _authorized = (clientId: clientId.trim(), token: t);
+        rethrow;
+      }
     } finally {
       // 成功、失败或取消后这个代码都用不上了
       await saving;

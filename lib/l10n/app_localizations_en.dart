@@ -5520,6 +5520,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String httpJsonCantReachHost(Object host, Object reason) {
+    return 'Can\'t reach $host ($reason). Check your network or proxy settings and try again';
+  }
+
+  @override
   String oauthCantStartSign(Object status) {
     return 'Can\'t start sign-in: $status';
   }
