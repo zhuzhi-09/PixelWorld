@@ -195,6 +195,7 @@
   "advanced": "Advanced",
   "jvmArgs": "JVM arguments",
   "gameArgs": "Game arguments",
+  "gameArgsHint": "Leave empty for no extra arguments",
   "preLaunchCommand": "Run a command before launch",
   "preLaunchCommandHint": "Runs in the game folder",
   "preLaunchWait": "Wait for the command to finish before launching",

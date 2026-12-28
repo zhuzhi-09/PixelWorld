@@ -153,7 +153,8 @@ List<String> buildArgs(LaunchContext ctx) {
   cp.insertAll(0, ctx.classpathHead);
   cp.addAll(ctx.classpathTail);
 
-  final versionType = inst.versionType.isNotEmpty ? inst.versionType : cfg.versionType;
+  final ownVersionType = inst.versionType.trim();
+  final versionType = ownVersionType.isNotEmpty ? ownVersionType : cfg.versionType.trim();
   final assetsId = '${v.assetIndex?['id'] ?? v.assets ?? 'legacy'}';
   final vars = <String, String>{
     'auth_player_name': acc.name,
@@ -242,12 +243,32 @@ List<String> buildArgs(LaunchContext ctx) {
   if (fullscreen) game.add('--fullscreen');
   // 1.13 之后的版本由 is_demo_user 特性加上 --demo，旧版本手动添加
   if (ctx.demo && !game.contains('--demo')) game.add('--demo');
-  game.addAll(splitArgs(inst.gameArgs.isNotEmpty ? inst.gameArgs : cfg.gameArgs));
-  // 版本类型为空时去掉 --versionType
-  if (versionType.isEmpty) {
-    final i = game.indexOf('--versionType');
-    if (i >= 0) game = [...game.sublist(0, i), ...game.sublist((i + 2).clamp(0, game.length))];
+  // 统一处理版本 JSON 中的 --versionType：
+  // 留空时去掉所有 --versionType；非空时覆盖 JSON 中写死或重复的 --versionType
+  // （在追加用户自定义 gameArgs 之前处理，不覆盖用户手动填写的 --versionType）
+  var hadVersionType = false;
+  final filteredGame = <String>[];
+  for (var i = 0; i < game.length; i++) {
+    if (game[i] == '--versionType') {
+      hadVersionType = true;
+      if (i + 1 < game.length) i++;
+      continue;
+    }
+    if (game[i].startsWith('--versionType=')) {
+      hadVersionType = true;
+      continue;
+    }
+    filteredGame.add(game[i]);
   }
+  game = filteredGame;
+  final userArgs = splitArgs(inst.gameArgs.isNotEmpty ? inst.gameArgs : cfg.gameArgs);
+  // 用户在游戏参数里写了 --versionType 时以它为准，不重复传
+  if (versionType.isNotEmpty &&
+      (hadVersionType || v.gameArguments != null) &&
+      !userArgs.any((a) => a == '--versionType' || a.startsWith('--versionType='))) {
+    game.addAll(['--versionType', r'${version_type}']);
+  }
+  game.addAll(userArgs);
 
   // 自动进入服务器：2023-04-04 之后的版本用 QuickPlay
   final server = inst.server.trim();

@@ -208,6 +208,7 @@
   "advanced": "高级",
   "jvmArgs": "JVM 参数",
   "gameArgs": "游戏参数",
+  "gameArgsHint": "留空则不附加额外参数",
   "preLaunchCommand": "启动前执行命令",
   "preLaunchCommandHint": "在游戏文件夹中执行",
   "preLaunchWait": "等待命令执行完毕再启动游戏",

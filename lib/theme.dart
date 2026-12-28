@@ -138,5 +138,8 @@ ThemeData buildTheme(Brightness brightness, {Color seed = defaultThemeSeed}) {
     iconButtonTheme: IconButtonThemeData(
       style: ButtonStyle(shape: md3IconButtonShape, animationDuration: _buttonAnimation),
     ),
+    inputDecorationTheme: InputDecorationTheme(
+      hintStyle: TextStyle(color: scheme.onSurfaceVariant.withValues(alpha: 0.5)),
+    ),
   );
 }

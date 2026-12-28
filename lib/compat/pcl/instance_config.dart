@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:path/path.dart' as p;
 import 'package:yaml/yaml.dart';
 import 'package:yaml_edit/yaml_edit.dart';
 
@@ -150,9 +152,31 @@ InstanceSettings readInstanceSettings(String? versionDir) {
   );
 }
 
+/// 每个实例正在进行的设置写入
+final _writing = <String, Future<void>>{};
+
+/// 等这个实例还没写完的设置写进文件；启动游戏前调用，保证读到最新的设置
+Future<void> instanceWritesDone(String versionDir) => _writing[p.normalize(versionDir)] ?? Future.value();
+
 /// 只写入给出的键，其余键（包括 PCL.PW 不认识的）原样保留。
 /// 值使用 PCL-CE 的键名，例如 {'VersionArgumentIndieV2': true}。
+///
+/// 同一个实例的写入排队进行：每次都在上一次写完的内容上修改，连续保存两项设置不会互相覆盖
 Future<void> writeInstanceRaw(String versionDir, Map<String, Object> patch) async {
+  final key = p.normalize(versionDir);
+  final previous = _writing[key];
+  final done = Completer<void>();
+  _writing[key] = done.future;
+  try {
+    if (previous != null) await previous;
+    await _writeInstanceRaw(versionDir, patch);
+  } finally {
+    if (identical(_writing[key], done.future)) _writing.remove(key);
+    done.complete();
+  }
+}
+
+Future<void> _writeInstanceRaw(String versionDir, Map<String, Object> patch) async {
   final f = File(_yamlPath(versionDir));
   YamlEditor? editor;
   if (f.existsSync()) {
