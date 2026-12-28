@@ -192,6 +192,7 @@ class _ResourceBrowserState extends State<ResourceBrowser> {
               PopupMenuButton<String>(
                 tooltip: context.l10n.resourcesSort,
                 initialValue: _sort,
+                borderRadius: BorderRadius.circular(10),
                 onSelected: (v) {
                   _sort = v;
                   _search();
