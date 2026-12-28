@@ -1,6 +1,6 @@
 # Pixel World
 
-Pixel World 是一个跨平台的 Minecraft 启动器，本项目为轻度使用 PCL 仓储库，界面布局参考 [PCL 社区版（PCL-CE）](https://www.pclc.cc)，视觉上遵循 Google 的 Material Design 3 设计语言，使用 Flutter 开发，目标平台为 Windows、macOS、Linux 与 Android。
+Pixel World 是一个跨平台的 Minecraft 启动器，本项目为轻度使用 PCL 仓储库，二级与三级菜单界面布局参考 [PCL 社区版（PCL-CE）](https://www.pclc.cc)，视觉上遵循 Google 的 Material Design 3 设计语言，使用 Flutter 开发，目标平台为 Windows、macOS、Linux 与 Android。
 
 > [!IMPORTANT]
 > **Pixel World 是第三方 Minecraft 启动器，本项目为轻度使用 [Plain Craft Launcher（PCL）](https://github.com/Meloong-Git/PCL) 仓储库**，由第三方开发和维护，与 PCL 及其作者龙腾猫跃无关，也不代表 PCL 官方。请勿就本软件的问题打扰 PCL 作者。
