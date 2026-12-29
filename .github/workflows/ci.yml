@@ -82,7 +82,8 @@ jobs:
       - name: Build
         shell: bash
         run: |
-          defines=(--dart-define=PCLPW_COMMIT="$PCLPW_COMMIT" --dart-define=PCLPW_CHANNEL="$PCLPW_CHANNEL")
+          PCLPW_BUILD_DATE=$(TZ=UTC-8 git log -1 --format=%cd --date=format-local:%y%m%d)
+          defines=(--dart-define=PCLPW_COMMIT="$PCLPW_COMMIT" --dart-define=PCLPW_CHANNEL="$PCLPW_CHANNEL" --dart-define=PCLPW_BUILD_DATE="$PCLPW_BUILD_DATE")
           case "${{ matrix.name }}" in
             android) flutter build apk --release --target-platform android-arm64 --no-tree-shake-icons "${defines[@]}" ;;
             windows) flutter build windows --release "${defines[@]}" ;;

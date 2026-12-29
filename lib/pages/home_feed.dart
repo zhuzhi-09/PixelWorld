@@ -26,7 +26,7 @@ class HomeHints extends StatelessWidget {
       children: [
         _Hint(
           icon: Icons.info_outline,
-          text: context.l10n.homeFeedYoureUsingBetaThird(AppInfo.name, AppInfo.version),
+          text: context.l10n.homeFeedYoureUsingBetaThird(AppInfo.name, AppInfo.fullVersion),
           action: (context.l10n.homeFeedReportProblem, '${AppInfo.repoUrl}/issues'),
         ),
         const SizedBox(height: 8),
@@ -80,7 +80,7 @@ class _CompactHints extends StatelessWidget {
                 Expanded(
                   child: Text(
                     [
-                      if (showBeta) context.l10n.homeFeedBetaThatsStillBeing(AppInfo.name, AppInfo.version),
+                      if (showBeta) context.l10n.homeFeedBetaThatsStillBeing(AppInfo.name, AppInfo.fullVersion),
                       context.l10n.homeFeedSoftwareCompletelyFreeOpen2,
                     ].join('\n'),
                     style: style,

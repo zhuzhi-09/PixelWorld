@@ -621,7 +621,7 @@ class _AboutSection extends StatelessWidget {
             ListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
               leading: Image.asset('assets/icon/icon.png', width: 40, height: 40),
-              title: Text(l.aboutAppVersion(AppInfo.version)),
+              title: Text(l.aboutAppVersion(AppInfo.fullVersion)),
               subtitle: Text(l.aboutDisclaimer),
             ),
             link(Icons.code, l.aboutSource, l.aboutSourceHint, AppInfo.repoUrl, action: l.commonOpen),

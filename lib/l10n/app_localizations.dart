@@ -1489,6 +1489,12 @@ abstract class AppLocalizations {
   /// **'当前版本 {version}（本地构建）'**
   String updateCurrentLocal(String version);
 
+  /// No description provided for @updateCurrentNightly.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前版本 {version}（Nightly）'**
+  String updateCurrentNightly(String version);
+
   /// No description provided for @updateCurrentBuild.
   ///
   /// In zh, this message translates to:

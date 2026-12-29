@@ -232,6 +232,7 @@
   "updateCheck": "Check for updates",
   "updateCheckButton": "Check",
   "updateCurrentLocal": "Current version {version} (local build)",
+  "updateCurrentNightly": "Current version {version} (Nightly)",
   "updateCurrentBuild": "Current version {version} ({channel}, {commit})",
   "pclImport": "Import from PCL-CE",
   "pclImportHint": "Imports launch settings, game folders and accounts; per-instance settings are shared as is",

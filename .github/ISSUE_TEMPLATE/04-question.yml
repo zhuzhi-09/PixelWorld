@@ -36,8 +36,8 @@ body:
     id: version
     attributes:
       label: 启动器版本
-      description: 在「设置 → 关于」或关于页查看；Nightly 请写提交号。
-      placeholder: 例如 0.3.4，或 Nightly 8fc9de8
+      description: 在「设置 → 关于」查看；Nightly 请写完整的版本号。
+      placeholder: 例如 0.3.4，或 0.3.4-261230-8fc9de8
     validations:
       required: true
 
