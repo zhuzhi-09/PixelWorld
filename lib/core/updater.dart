@@ -117,7 +117,10 @@ class Release {
   String get version => tag.startsWith('v') ? tag.substring(1) : tag;
 
   /// 显示用的版本名与用于「跳过这个版本」的键
-  String get label => isNightly ? 'Nightly ${commit.length >= 7 ? commit.substring(0, 7) : commit}' : tag;
+  /// nightly 的完整版本号写在发布标题里（如 0.3.4-261230-c6fce8c）；更早的发布标题里没有，显示提交号
+  String get label => isNightly
+      ? _nightlyVersion.stringMatch(name) ?? 'Nightly ${commit.length >= 7 ? commit.substring(0, 7) : commit}'
+      : tag;
   String get key => isNightly ? 'nightly-$commit' : tag;
 }
 
@@ -148,6 +151,8 @@ int compareVersions(String a, String b) {
   }
   return xa.length - xb.length;
 }
+
+final _nightlyVersion = RegExp(r'\d+(\.\d+)+-\d{6}-[0-9a-f]{7,}');
 
 final _versionTag = RegExp(r'^v\d+(\.\d+)*(-[0-9A-Za-z.-]+)?$');
 

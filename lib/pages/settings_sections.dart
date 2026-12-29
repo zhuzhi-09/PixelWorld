@@ -700,6 +700,8 @@ class MiscSection extends StatelessWidget {
               subtitle: Text(
                 AppInfo.commit.isEmpty
                     ? l.updateCurrentLocal(AppInfo.version)
+                    : AppInfo.fullVersion != AppInfo.version
+                    ? l.updateCurrentNightly(AppInfo.fullVersion)
                     : l.updateCurrentBuild(AppInfo.version, AppInfo.channel, commit),
               ),
               trailing: FilledButton.tonal(

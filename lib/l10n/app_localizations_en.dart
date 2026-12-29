@@ -773,6 +773,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String updateCurrentNightly(String version) {
+    return 'Current version $version (Nightly)';
+  }
+
+  @override
   String updateCurrentBuild(String version, String channel, String commit) {
     return 'Current version $version ($channel, $commit)';
   }

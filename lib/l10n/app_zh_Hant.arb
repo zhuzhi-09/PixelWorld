@@ -232,6 +232,7 @@
   "updateCheck": "檢查更新",
   "updateCheckButton": "檢查",
   "updateCurrentLocal": "目前版本 {version}（本機建置）",
+  "updateCurrentNightly": "目前版本 {version}（Nightly）",
   "updateCurrentBuild": "目前版本 {version}（{channel}，{commit}）",
   "pclImport": "從 PCL-CE 匯入",
   "pclImportHint": "匯入啟動設定、遊戲資料夾與帳戶；實例獨立設定兩者直接共用",

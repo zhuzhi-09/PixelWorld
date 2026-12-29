@@ -172,7 +172,7 @@ Future<void> _writeRegistry(String dir, int size) async {
   final exe = p.join(dir, exeName);
   final values = [
     ('DisplayName', 'REG_SZ', AppInfo.fullName),
-    ('DisplayVersion', 'REG_SZ', AppInfo.version),
+    ('DisplayVersion', 'REG_SZ', AppInfo.fullVersion),
     ('Publisher', 'REG_SZ', 'Pixel World'),
     ('DisplayIcon', 'REG_SZ', '$exe,0'),
     ('InstallLocation', 'REG_SZ', dir),

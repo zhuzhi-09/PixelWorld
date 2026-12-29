@@ -748,6 +748,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String updateCurrentNightly(String version) {
+    return '当前版本 $version（Nightly）';
+  }
+
+  @override
   String updateCurrentBuild(String version, String channel, String commit) {
     return '当前版本 $version（$channel，$commit）';
   }
@@ -6887,6 +6892,11 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String updateCurrentLocal(String version) {
     return '目前版本 $version（本機建置）';
+  }
+
+  @override
+  String updateCurrentNightly(String version) {
+    return '目前版本 $version（Nightly）';
   }
 
   @override

@@ -251,6 +251,8 @@
   "updateCheckButton": "检查",
   "updateCurrentLocal": "当前版本 {version}（本地构建）",
   "@updateCurrentLocal": {"placeholders": {"version": {"type": "String"}}},
+  "updateCurrentNightly": "当前版本 {version}（Nightly）",
+  "@updateCurrentNightly": {"placeholders": {"version": {"type": "String"}}},
   "updateCurrentBuild": "当前版本 {version}（{channel}，{commit}）",
   "@updateCurrentBuild": {"placeholders": {"version": {"type": "String"}, "channel": {"type": "String"}, "commit": {"type": "String"}}},
   "pclImport": "从 PCL-CE 导入",
