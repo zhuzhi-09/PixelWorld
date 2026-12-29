@@ -53,6 +53,8 @@ Pixel World 没有经过 Apple 公证，所以会有上面的提示。应用本�
 
 每次向 `main` 分支推送后，工作流会自动构建 Nightly，发布在 [nightly 标签](https://github.com/zhuzhi-09/PixelWorld/releases/tag/nightly)下，包含最新的改动，也可能不稳定。想尝鲜或者帮忙测试时可以下载；日常使用建议选正式版。
 
+Nightly 的版本号是「正式版本号-日期-提交号」，例如 `0.3.4-261230-c6fce8c`：在 0.3.4 之后、2026 年 12 月 30 日（北京时间）的提交 `c6fce8c`。文件名里也带着它，例如 `PixelWorld-0.3.4-261230-c6fce8c-windows-x64-setup.exe`。反馈问题时，请写上「设置 → 关于」里显示的完整版本号。
+
 ## 下载慢或打不开 GitHub {#sec-8}
 
 可以先到 [竹纸软件下载站](https://download.paperzhu.com) 下载，那里会同步最新正式版。启动器内的游戏下载也支持 BMCLAPI 镜像：在「设置 → 其他 → 下载」里把下载源换成 BMCLAPI，失败时还会自动回退到官方源。
