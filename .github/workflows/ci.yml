@@ -82,7 +82,9 @@ jobs:
       - name: Build
         shell: bash
         run: |
-          PCLPW_BUILD_DATE=$(TZ=UTC-8 git log -1 --format=%cd --date=format-local:%y%m%d)
+          # 检出的是 PR 与 main 的临时合并提交；日期要取版本号里写的那个提交
+          git fetch --quiet --depth=1 origin "$PCLPW_COMMIT"
+          PCLPW_BUILD_DATE=$(TZ=UTC-8 git log -1 --format=%cd --date=format-local:%y%m%d "$PCLPW_COMMIT")
           defines=(--dart-define=PCLPW_COMMIT="$PCLPW_COMMIT" --dart-define=PCLPW_CHANNEL="$PCLPW_CHANNEL" --dart-define=PCLPW_BUILD_DATE="$PCLPW_BUILD_DATE")
           case "${{ matrix.name }}" in
             android) flutter build apk --release --target-platform android-arm64 --no-tree-shake-icons "${defines[@]}" ;;
