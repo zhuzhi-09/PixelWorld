@@ -9,7 +9,7 @@ abstract final class AppInfo {
   static const brandName = 'Pixel World';
 
   /// 正式版本号。比较新旧、请求标识都用它；界面上显示用 [fullVersion]
-  static const version = '0.3.4';
+  static const version = '0.3.5';
 
   /// 构建信息，由 CI 通过 --dart-define 写入；本地构建为空
   static const commit = String.fromEnvironment('PCLPW_COMMIT');
