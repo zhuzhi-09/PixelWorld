@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "generatedAt": "2026-12-29T17:10:51Z",
+  "generatedAt": "2026-12-31T16:45:36Z",
   "channels": {
     "stable": {
       "tag": "v0.3.4",
@@ -98,102 +98,102 @@
     },
     "nightly": {
       "tag": "nightly",
-      "name": "Pixel World Nightly 0.3.4-261230-4cb455f",
-      "body": "自动构建的测试版，来自 main 分支的 4cb455ffc8066870ccf71cc3743ee2ea643a236a，可能不稳定。\n\n## 更新日志\n\n- `d385c48` feat: 测试版使用「版本号-日期-提交号」的版本号\n- `cd0079b` ci: PR 构建的日期取版本号里写的那个提交\n\n- Windows（x64）：安装包（`*-windows-x64-setup.exe`）或便携版（`*-windows-x64-portable.zip`）\n- Windows（ARM64，测试版）：`*-windows-arm64-setup.exe` 或 `*-windows-arm64-portable.zip`，骁龙等 ARM 处理器的 Windows 电脑原生运行\n- 安卓：`*-android-arm64.apk`，需要 Android 8.0 及以上、64 位 ARM 处理器\n- Linux（测试版）：需要 Ubuntu 24.04 及以上（glibc 2.39+）。x86_64 电脑选 `amd64` / `x86_64` / `x64`，ARM64 电脑选 `arm64` / `aarch64`\n  - `*.deb`：Debian/Ubuntu 安装包\n  - `*.rpm`：Fedora/openSUSE/RHEL 安装包\n  - `*.pkg.tar.zst`：Arch / CachyOS / Manjaro 安装包，`sudo pacman -U 文件名`\n  - `*.AppImage`：下载后 `chmod +x` 直接运行\n  - `*.tar.gz`：解压后运行 `PixelWorld/pcl_pw`\n\n本软件是第三方基于 PCL 二次创作的产物，与 PCL 及其作者无关，请勿就本软件的问题打扰 PCL 作者。",
+      "name": "Pixel World Nightly 0.3.5-270101-b59213a",
+      "body": "自动构建的测试版，来自 main 分支的 b59213a41d7ae9422f0d2690cde619cae6302b65，可能不稳定。\n\n## 更新日志\n\n- `14efd92` 版本 0.3.5\n- `dbdf03e` ci: 按审查意见：同时发布时不会用旧的列表盖掉更新接口\n- `ff38383` docs: 0.3.5 更新说明开头加上元旦祝福\n- `520c2c0` docs: 0.3.5 更新说明附上英文版\n- `68fee04` fix: 查不到 Java 版档案时不再一律提示没有购买\n\n- Windows（x64）：安装包（`*-windows-x64-setup.exe`）或便携版（`*-windows-x64-portable.zip`）\n- Windows（ARM64，测试版）：`*-windows-arm64-setup.exe` 或 `*-windows-arm64-portable.zip`，骁龙等 ARM 处理器的 Windows 电脑原生运行\n- 安卓：`*-android-arm64.apk`，需要 Android 8.0 及以上、64 位 ARM 处理器\n- Linux（测试版）：需要 Ubuntu 24.04 及以上（glibc 2.39+）。x86_64 电脑选 `amd64` / `x86_64` / `x64`，ARM64 电脑选 `arm64` / `aarch64`\n  - `*.deb`：Debian/Ubuntu 安装包\n  - `*.rpm`：Fedora/openSUSE/RHEL 安装包\n  - `*.pkg.tar.zst`：Arch / CachyOS / Manjaro 安装包，`sudo pacman -U 文件名`\n  - `*.AppImage`：下载后 `chmod +x` 直接运行\n  - `*.tar.gz`：解压后运行 `PixelWorld/pcl_pw`\n\n本软件是第三方基于 PCL 二次创作的产物，与 PCL 及其作者无关，请勿就本软件的问题打扰 PCL 作者。",
       "prerelease": true,
-      "commit": "4cb455ffc8066870ccf71cc3743ee2ea643a236a",
-      "publishedAt": "2026-12-29T17:10:51Z",
+      "commit": "b59213a41d7ae9422f0d2690cde619cae6302b65",
+      "publishedAt": "2026-12-31T16:45:34Z",
       "page": "https://github.com/zhuzhi-09/PixelWorld/releases/tag/nightly",
       "assets": [
         {
-          "name": "PixelWorld-0.3.4-261230-4cb455f-android-arm64.apk",
-          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-0.3.4-261230-4cb455f-android-arm64.apk",
-          "size": 50657646,
-          "sha256": "5392f598e8e6bcb7834e73140f683f8aec0cc3b9dbf95b48f56417cf8052599a"
+          "name": "PixelWorld-0.3.5-270101-b59213a-android-arm64.apk",
+          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-0.3.5-270101-b59213a-android-arm64.apk",
+          "size": 50658541,
+          "sha256": "ac451db3c025a22ad30bfecefb89b85b541f84399cde221bbaf2bb28c8b70497"
         },
         {
-          "name": "PixelWorld-0.3.4-261230-4cb455f-linux-aarch64.AppImage",
-          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-0.3.4-261230-4cb455f-linux-aarch64.AppImage",
+          "name": "PixelWorld-0.3.5-270101-b59213a-linux-aarch64.AppImage",
+          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-0.3.5-270101-b59213a-linux-aarch64.AppImage",
           "size": 13617672,
-          "sha256": "31a3c3e75e64463824094afe55852309dbbeda8159ae6fb9250ac00ee1443acb"
+          "sha256": "d054fec9645a90fdb3d5b2f2a63fa40f751f2e440bce3395152b841a89470559"
         },
         {
-          "name": "PixelWorld-0.3.4-261230-4cb455f-linux-aarch64.pkg.tar.zst",
-          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-0.3.4-261230-4cb455f-linux-aarch64.pkg.tar.zst",
-          "size": 14315029,
-          "sha256": "0170ecc545eb925dcefa6e8af8d4597242c921e2e4453a3b7ce57acc87588a19"
+          "name": "PixelWorld-0.3.5-270101-b59213a-linux-aarch64.pkg.tar.zst",
+          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-0.3.5-270101-b59213a-linux-aarch64.pkg.tar.zst",
+          "size": 14313528,
+          "sha256": "be2a49b7857da4854eaf423038b10aecb0f6790b9edffacf9355ff236733aec9"
         },
         {
-          "name": "PixelWorld-0.3.4-261230-4cb455f-linux-aarch64.rpm",
-          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-0.3.4-261230-4cb455f-linux-aarch64.rpm",
-          "size": 14412247,
-          "sha256": "d92f35f428f764a0f684cea832b1ad8ad1f8d4dce4acce0d885215124e9b0add"
+          "name": "PixelWorld-0.3.5-270101-b59213a-linux-aarch64.rpm",
+          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-0.3.5-270101-b59213a-linux-aarch64.rpm",
+          "size": 14411644,
+          "sha256": "f92aa53d0a2970fe6032469d0fa1ef8ec35a6cd1ddec6e7892a23a2f0c1027f6"
         },
         {
-          "name": "PixelWorld-0.3.4-261230-4cb455f-linux-amd64.deb",
-          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-0.3.4-261230-4cb455f-linux-amd64.deb",
-          "size": 12195744,
-          "sha256": "e07533c1f425ba79394d80ba95a61b105bc43fd9db7f7ca4474a39faaa61d706"
+          "name": "PixelWorld-0.3.5-270101-b59213a-linux-amd64.deb",
+          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-0.3.5-270101-b59213a-linux-amd64.deb",
+          "size": 12197806,
+          "sha256": "3cda02223ae1acf20caf3bb86328db0ecd244761963e62a1d2380c0bb0905692"
         },
         {
-          "name": "PixelWorld-0.3.4-261230-4cb455f-linux-arm64.deb",
-          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-0.3.4-261230-4cb455f-linux-arm64.deb",
-          "size": 11848326,
-          "sha256": "c49f89aa0bb17119a3d613370c78d4635999ab24a784042b60a1ad3265507395"
+          "name": "PixelWorld-0.3.5-270101-b59213a-linux-arm64.deb",
+          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-0.3.5-270101-b59213a-linux-arm64.deb",
+          "size": 11845130,
+          "sha256": "bbaf85e93dd67c323a9f6dcac5eedc2892190efde9b29a7e99c41df460433dfb"
         },
         {
-          "name": "PixelWorld-0.3.4-261230-4cb455f-linux-arm64.tar.gz",
-          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-0.3.4-261230-4cb455f-linux-arm64.tar.gz",
-          "size": 13922964,
-          "sha256": "2dc8431d951837b9d388ea2cdac7879e45ac8624617d404c2df3667eac9e4693"
+          "name": "PixelWorld-0.3.5-270101-b59213a-linux-arm64.tar.gz",
+          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-0.3.5-270101-b59213a-linux-arm64.tar.gz",
+          "size": 13924716,
+          "sha256": "bdd7b2ee367c6bf02e3240308ee62943bf8860902bac897a0f074ab4fc6a2ef4"
         },
         {
-          "name": "PixelWorld-0.3.4-261230-4cb455f-linux-x64.tar.gz",
-          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-0.3.4-261230-4cb455f-linux-x64.tar.gz",
-          "size": 14376385,
-          "sha256": "b82d051505dc0d139543271350f7a7c0ad3cc26636c0d51b953f9cb206ef0618"
+          "name": "PixelWorld-0.3.5-270101-b59213a-linux-x64.tar.gz",
+          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-0.3.5-270101-b59213a-linux-x64.tar.gz",
+          "size": 14377326,
+          "sha256": "f06e41be303d1127b4dd5b57b6e61ce052d4c2a3e1a156c67b5dc08dacb1b2b7"
         },
         {
-          "name": "PixelWorld-0.3.4-261230-4cb455f-linux-x86_64.AppImage",
-          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-0.3.4-261230-4cb455f-linux-x86_64.AppImage",
+          "name": "PixelWorld-0.3.5-270101-b59213a-linux-x86_64.AppImage",
+          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-0.3.5-270101-b59213a-linux-x86_64.AppImage",
           "size": 14076408,
-          "sha256": "1a7408fd1cbc759d20c8b05841b53e16afc0b39401a9a0282eef4e008e1a083b"
+          "sha256": "9dbda44bcf343b34b25a57d48207f08d99818b0a13c6a422c7d9bad76f878b68"
         },
         {
-          "name": "PixelWorld-0.3.4-261230-4cb455f-linux-x86_64.pkg.tar.zst",
-          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-0.3.4-261230-4cb455f-linux-x86_64.pkg.tar.zst",
-          "size": 14722894,
-          "sha256": "a12c4bb7d00512f3d85823fcfe27cd2b759c5b2b1211f66922d1ec52e1d330ad"
+          "name": "PixelWorld-0.3.5-270101-b59213a-linux-x86_64.pkg.tar.zst",
+          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-0.3.5-270101-b59213a-linux-x86_64.pkg.tar.zst",
+          "size": 14721443,
+          "sha256": "1e40f1c288841c9f656906c067e67103d7bf2f3c921f70aa178c93db7f9c14ac"
         },
         {
-          "name": "PixelWorld-0.3.4-261230-4cb455f-linux-x86_64.rpm",
-          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-0.3.4-261230-4cb455f-linux-x86_64.rpm",
-          "size": 14815097,
-          "sha256": "ed72fb2ddf8dae03d44c84398fd829eb949f4e052eff8cd9734556d33e272d63"
+          "name": "PixelWorld-0.3.5-270101-b59213a-linux-x86_64.rpm",
+          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-0.3.5-270101-b59213a-linux-x86_64.rpm",
+          "size": 14816656,
+          "sha256": "e6c24fce3372f505cffd92ae1c2d5246bbf147129ce2371494ed66498d6cd850"
         },
         {
-          "name": "PixelWorld-0.3.4-261230-4cb455f-windows-arm64-portable.zip",
-          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-0.3.4-261230-4cb455f-windows-arm64-portable.zip",
-          "size": 16252817,
-          "sha256": "c5ae05dcb5c195e3a887ed7944b521ee8102d94966f7bcb36d96790a9757678a"
+          "name": "PixelWorld-0.3.5-270101-b59213a-windows-arm64-portable.zip",
+          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-0.3.5-270101-b59213a-windows-arm64-portable.zip",
+          "size": 16253931,
+          "sha256": "e45e0681ebf9bba5ecc33e1fc3ee169ebd367587bcad1f7a2c0a31f62513bb01"
         },
         {
-          "name": "PixelWorld-0.3.4-261230-4cb455f-windows-arm64-setup.exe",
-          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-0.3.4-261230-4cb455f-windows-arm64-setup.exe",
-          "size": 16248320,
-          "sha256": "9ac12f6680cad2fba797e7a43050d5b4c0e239b6adf555db45c212908fb51dd8"
+          "name": "PixelWorld-0.3.5-270101-b59213a-windows-arm64-setup.exe",
+          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-0.3.5-270101-b59213a-windows-arm64-setup.exe",
+          "size": 16249344,
+          "sha256": "08ad7619de6d4137b4d3bf0c203c59ff862e0490cfb7482156f58179670ddf2f"
         },
         {
-          "name": "PixelWorld-0.3.4-261230-4cb455f-windows-x64-portable.zip",
-          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-0.3.4-261230-4cb455f-windows-x64-portable.zip",
-          "size": 17256082,
-          "sha256": "0c38fd21fb066c1e56f44d0c6a2f45fa91a31ff24f4be7fc0251ec7e667eada2"
+          "name": "PixelWorld-0.3.5-270101-b59213a-windows-x64-portable.zip",
+          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-0.3.5-270101-b59213a-windows-x64-portable.zip",
+          "size": 17257172,
+          "sha256": "5a21bf24e8fea8669e29470cc02fe2954080dcbb14b6569b1f48ab5eacb736d9"
         },
         {
-          "name": "PixelWorld-0.3.4-261230-4cb455f-windows-x64-setup.exe",
-          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-0.3.4-261230-4cb455f-windows-x64-setup.exe",
-          "size": 17250816,
-          "sha256": "00b7fa4e1ca1d93d311642c77b9f43dba88bacc8b395e593044fb0c8da6358ca"
+          "name": "PixelWorld-0.3.5-270101-b59213a-windows-x64-setup.exe",
+          "url": "https://github.com/zhuzhi-09/PixelWorld/releases/download/nightly/PixelWorld-0.3.5-270101-b59213a-windows-x64-setup.exe",
+          "size": 17251840,
+          "sha256": "939963cd418ebc80d1f065054080a96c66a73eb36eedcabe9c209ad9f500ece4"
         }
       ]
     }
