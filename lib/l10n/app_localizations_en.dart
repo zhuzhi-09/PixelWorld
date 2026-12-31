@@ -445,7 +445,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutDisclaimer =>
-      'Pixel World is a third-party Minecraft launcher. This project makes light use of the PCL repository, and its layout is based on PCL Community Edition (PCL-CE). PCL is developed by LTCat (龙腾猫跃). This software is not affiliated with PCL or its author and does not represent PCL. Please don\'t contact the PCL author about issues with this software. This software is not an official product of Mojang or Microsoft and is not endorsed by or affiliated with them; Minecraft is a trademark of Mojang Synergies AB.';
+      'Pixel World is a third-party Minecraft launcher. This project makes light use of the PCL repository, and the layout of its second- and third-level menus is based on PCL Community Edition (PCL-CE). PCL is developed by LTCat (龙腾猫跃). This software is not affiliated with PCL or its author and does not represent PCL. Please don\'t contact the PCL author about issues with this software. This software is not an official product of Mojang or Microsoft and is not endorsed by or affiliated with them; Minecraft is a trademark of Mojang Synergies AB.';
 
   @override
   String get aboutSource => 'Source code';
