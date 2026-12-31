@@ -10,9 +10,14 @@ Material Design 3 界面 · Windows / macOS / Linux / Android · 开源免费<br
 <sub>第三方启动器，与 Mojang、Microsoft 和 PCL 官方无关</sub>
 
 [![最新版本](https://img.shields.io/github/v/release/zhuzhi-09/PixelWorld?label=%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC&color=1370F3)](https://github.com/zhuzhi-09/PixelWorld/releases/latest)
-[![下载次数](https://img.shields.io/github/downloads/zhuzhi-09/PixelWorld/total?label=%E4%B8%8B%E8%BD%BD%E6%AC%A1%E6%95%B0&color=1370F3)](https://github.com/zhuzhi-09/PixelWorld/releases)
+[![总下载量](https://img.shields.io/github/downloads/zhuzhi-09/PixelWorld/total?label=%E6%80%BB%E4%B8%8B%E8%BD%BD%E9%87%8F&color=1370F3)](https://github.com/zhuzhi-09/PixelWorld/releases)
 [![许可证](https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-Apache--2.0-1370F3)](LICENSE)
 [![Flutter](https://img.shields.io/badge/Flutter-3.47.9-1370F3?logo=flutter&logoColor=white)](https://flutter.dev)
+
+[![Windows](https://img.shields.io/badge/Windows-x64%20%7C%20ARM64-0078D4?style=flat)](https://github.com/zhuzhi-09/PixelWorld/releases/latest)
+[![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=flat&logo=android&logoColor=white)](https://github.com/zhuzhi-09/PixelWorld/releases/latest)
+[![macOS](https://img.shields.io/badge/macOS-12%2B-555555?style=flat&logo=apple&logoColor=white)](https://github.com/zhuzhi-09/PixelWorld/releases/latest)
+[![Linux](https://img.shields.io/badge/Linux-%E6%B5%8B%E8%AF%95%E7%89%88-E95420?style=flat&logo=linux&logoColor=white)](https://github.com/zhuzhi-09/PixelWorld/releases/tag/nightly)
 
 [**下载**](https://github.com/zhuzhi-09/PixelWorld/releases/latest) · [官网](https://pixelworld.paperzhu.com) · [使用文档](https://pixelworld.paperzhu.com/docs/) · [反馈问题](https://github.com/zhuzhi-09/PixelWorld/issues) · [赞助](https://afdian.com/a/Paper_Zhu)
 
