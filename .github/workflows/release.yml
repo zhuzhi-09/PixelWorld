@@ -386,35 +386,50 @@ jobs:
           UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
         run: |
           set -euo pipefail
-          gh api "repos/$GITHUB_REPOSITORY/releases?per_page=30" > "$RUNNER_TEMP/releases.json"
-          python3 tool/update_api.py "$RUNNER_TEMP/releases.json" > "$RUNNER_TEMP/update.json"
           if [ -z "$UPDATE_SIGNING_KEY" ]; then
             echo "::error::没有配置 UPDATE_SIGNING_KEY，无法给更新信息签名"
             exit 1
           fi
           key="$RUNNER_TEMP/update-signing.pem"
+          trap 'rm -f "$key"' EXIT
           (umask 077; printf '%s\n' "$UPDATE_SIGNING_KEY" > "$key")
-          openssl pkeyutl -sign -inkey "$key" -rawin -in "$RUNNER_TEMP/update.json" | base64 -w0 > "$RUNNER_TEMP/update.json.sig"
           # 用启动器内置的公钥核对一遍，密钥配错时在这里就失败，而不是让启动器读不到更新信息
           want=$(sed -n "s/.*updateSigningKey = '\([^']*\)'.*/\1/p" lib/app_info.dart)
           have=$(openssl pkey -in "$key" -pubout -outform DER | tail -c 32 | base64 -w0)
-          rm -f "$key"
           if [ "$want" != "$have" ]; then
             echo "::error::UPDATE_SIGNING_KEY 与 lib/app_info.dart 里的 updateSigningKey 不是一对"
             exit 1
           fi
-          git fetch --depth=1 origin site
-          git worktree add "$RUNNER_TEMP/site" FETCH_HEAD
-          cd "$RUNNER_TEMP/site"
-          mkdir -p docs/api/v1
-          cp "$RUNNER_TEMP/update.json" "$RUNNER_TEMP/update.json.sig" docs/api/v1/
-          git add docs/api/v1/update.json docs/api/v1/update.json.sig
-          if git diff --cached --quiet; then exit 0; fi
-          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-            commit -m "更新接口：${GITHUB_REF_NAME} ${GITHUB_SHA::7}"
-          git push origin HEAD:site
-          # 用 GITHUB_TOKEN 推送不一定触发 Pages 构建，主动请求一次
-          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" >/dev/null || true
+          site="$RUNNER_TEMP/site"
+          api="$site/docs/api/v1"
+          # nightly 和正式版可能同时发布：先取 site 分支再读发布列表，
+          # 期间另一边更新了 site 时推送会被拒绝，重新生成后再推，不会用旧的列表盖掉新的
+          for attempt in 1 2 3 4 5; do
+            git fetch --depth=1 origin site
+            tip=$(git rev-parse FETCH_HEAD)
+            if [ -d "$site" ]; then
+              git -C "$site" reset -q --hard "$tip"
+            else
+              git worktree add --detach "$site" "$tip"
+            fi
+            gh api "repos/$GITHUB_REPOSITORY/releases?per_page=30" > "$RUNNER_TEMP/releases.json"
+            mkdir -p "$api"
+            python3 tool/update_api.py "$RUNNER_TEMP/releases.json" > "$api/update.json"
+            openssl pkeyutl -sign -inkey "$key" -rawin -in "$api/update.json" | base64 -w0 > "$api/update.json.sig"
+            git -C "$site" add docs/api/v1/update.json docs/api/v1/update.json.sig
+            if git -C "$site" diff --cached --quiet; then exit 0; fi
+            git -C "$site" -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -m "更新接口：${GITHUB_REF_NAME} ${GITHUB_SHA::7}"
+            if git -C "$site" push origin HEAD:site; then
+              # 用 GITHUB_TOKEN 推送不一定触发 Pages 构建，主动请求一次
+              gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" >/dev/null || true
+              exit 0
+            fi
+            echo "第 $attempt 次推送没有成功，重新生成更新接口"
+            sleep $((attempt * 2))
+          done
+          echo "::error::更新接口推送失败"
+          exit 1
       # 保留本次最新 Nightly Run 的全部平台构建产物。
       # Release 附件保存在 Releases API 下，此处只删除 Actions artifacts。
       - name: Remove older Actions artifacts

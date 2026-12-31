@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:path/path.dart' as p;
 
@@ -7,6 +8,7 @@ import '../app_info.dart';
 import 'download.dart';
 import 'instance.dart';
 import 'mod_metadata.dart';
+import 'mod_names.dart';
 import 'paths.dart';
 import 'safe_write.dart';
 import 'task.dart';
@@ -195,7 +197,11 @@ class Modrinth {
     },
   ).query;
 
-  /// 搜索。sort：relevance / downloads / follows / newest / updated
+  /// 搜索结果一页的数量
+  static const searchPageSize = 20;
+
+  /// 搜索。sort：relevance / downloads / follows / newest / updated。
+  /// Modrinth 查不到中文名，搜索词含中文时先查 [ModNames]，匹配的项目排在最前面，后面仍是 Modrinth 自己的结果
   static Future<({List<ResourceHit> hits, int total})> search({
     required ResourceType type,
     String query = '',
@@ -209,8 +215,54 @@ class Modrinth {
       if (gameVersion != null) ['versions:$gameVersion'],
       if (loader != null) ['categories:$loader'],
     ];
+    final named = {for (final m in ModNames.current.match(query)) m.mod.id: m.rank};
+    if (named.isEmpty) {
+      return _searchPage(type: type, query: query, facets: facets, sort: sort, offset: offset, limit: searchPageSize);
+    }
+    // 由 Modrinth 按同样的条件筛选匹配的项目；数量有上限，一次取完
+    final found = (await _searchPage(
+      type: type,
+      query: '',
+      facets: [
+        ...facets,
+        [for (final id in named.keys) 'project_id:$id'],
+      ],
+      sort: sort,
+      offset: 0,
+      limit: ModNames.maxMatches,
+    )).hits;
+    // 按相关度排序时先看中文名的匹配程度，同样匹配的和其他排序都沿用 Modrinth 的顺序
+    final matched = sort == 'relevance'
+        ? [for (final rank in named.values.toSet().toList()..sort()) ...found.where((h) => named[h.id] == rank)]
+        : found;
+    final page = matched.skip(offset).take(searchPageSize).toList();
+    // 其余结果排除已经列出的项目，翻页时不会重复或遗漏。
+    // 这一页已经排满时仍要请求一次拿总数，而 Modrinth 把 limit=0 当成 1，所以多取的要去掉
+    final room = searchPageSize - page.length;
+    final rest = await _searchPage(
+      type: type,
+      query: query,
+      facets: [
+        ...facets,
+        for (final h in matched) ['project_id!=${h.id}'],
+      ],
+      sort: sort,
+      offset: max(0, offset - matched.length),
+      limit: max(1, room),
+    );
+    return (hits: [...page, ...rest.hits.take(room)], total: matched.length + rest.total);
+  }
+
+  static Future<({List<ResourceHit> hits, int total})> _searchPage({
+    required ResourceType type,
+    required String query,
+    required List<List<String>> facets,
+    required String sort,
+    required int offset,
+    required int limit,
+  }) async {
     final data = await _get(
-      '/search?${_qs({'query': query, 'facets': jsonEncode(facets), 'index': sort, 'offset': offset, 'limit': 20})}',
+      '/search?${_qs({'query': query, 'facets': jsonEncode(facets), 'index': sort, 'offset': offset, 'limit': limit})}',
     ) as Map<String, dynamic>;
     final hits = [
       for (final h in (data['hits'] as List).cast<Map<String, dynamic>>())

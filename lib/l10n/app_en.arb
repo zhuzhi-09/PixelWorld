@@ -1458,7 +1458,7 @@
   "microsoftUnderageAccountsNeedJoin": "Underage accounts need to join a family group before signing in",
   "microsoftMinecraftRejectedAzureApp": "Minecraft rejected this Azure app ({status} Invalid app registration). New apps must first pass Mojang's review (https://aka.ms/mce-reviewappid); after approval, sign in again with the same client ID. It may take a while to take effect right after approval",
   "microsoftRequestFailed": "Request failed ({status}): {url}{reason}",
-  "microsoftAccountDoesntOwnMinecraft": "This account doesn't own Minecraft: Java Edition",
+  "microsoftAccountDoesntOwnMinecraft": "No Java Edition profile found. You may not own the game yet, may have signed in with a different Microsoft account, or may still need to choose a player name on minecraft.net",
   "microsoftCouldntGetProfile": "Couldn't get the profile ({status}){reason}",
   "microsoftSetAzureAppClient": "Set an Azure app client ID in Settings → Other first",
   "microsoftSignAccountHasExpired": "The sign-in for account {name} has expired (imported from PCL-CE and can't be renewed); add it again with Microsoft sign-in",

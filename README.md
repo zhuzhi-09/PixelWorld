@@ -81,7 +81,7 @@ flutter build apk --release --target-platform android-arm64 --no-tree-shake-icon
 
 ## 许可证
 
-Pixel World 自身的代码以 [Apache-2.0](LICENSE) 协议开源。PCL 的相关规则见 [PCL-GUIDE.md](PCL-GUIDE.md)。
+Pixel World 自身的代码以 [Apache-2.0](LICENSE) 协议开源。版权、参考过 PCL 与 PCL-CE 的部分及第三方内容见 [NOTICE](NOTICE)。PCL 的相关规则见 [PCL-GUIDE.md](PCL-GUIDE.md)。
 
 Minecraft 是 Mojang Studios 的商标。本软件不是官方 Minecraft 产品，未经 Mojang 或 Microsoft 批准，也与其无关。
 
