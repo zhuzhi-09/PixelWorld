@@ -36,7 +36,17 @@ class HudBridge {
 
   static File get _file => File(p.join(Paths.appData, 'hud_bridge.json'));
 
-  static Future<void> start(LauncherConfig config, ChatStore chats) async {
+  /// 启动和停止排队执行：快速开关 AI 时，后一次总在前一次完成之后按当时的设置处理
+  static Future<void> _queue = Future.value();
+
+  static Future<void> _enqueue(Future<void> Function() task) =>
+      _queue = _queue.then((_) => task()).catchError((Object _) {});
+
+  static Future<void> start(LauncherConfig config, ChatStore chats) => _enqueue(() => _start(config, chats));
+
+  static Future<void> stop() => _enqueue(_stop);
+
+  static Future<void> _start(LauncherConfig config, ChatStore chats) async {
     if (_server != null || config.aiDisabled) return;
     try {
       final token = base64Url.encode([for (var i = 0; i < 18; i++) Random.secure().nextInt(256)]);
@@ -52,7 +62,7 @@ class HudBridge {
     }
   }
 
-  static Future<void> stop() async {
+  static Future<void> _stop() async {
     await _subscription?.cancel();
     _subscription = null;
     for (final s in _clients.toList()) {
@@ -90,19 +100,14 @@ class HudBridge {
             return;
           }
           authorized = true;
-          session = HudSession(
-            chats,
-            () => AiSettings.load(config),
-            (m) {
-              // 不要每条都 flush：上一次 flush 还没结束时再 write 会抛出
-              // 「StreamSink is bound to a stream」，连续发出的消息（例如状态和确认卡片）就丢了。
-              // Socket 写入后会自行发送。
-              try {
-                socket.write('${jsonEncode(m)}\n');
-              } catch (_) {}
-            },
-            enabled: () => !config.aiDisabled,
-          );
+          session = HudSession(chats, () => AiSettings.load(config), (m) {
+            // 不要每条都 flush：上一次 flush 还没结束时再 write 会抛出
+            // 「StreamSink is bound to a stream」，连续发出的消息（例如状态和确认卡片）就丢了。
+            // Socket 写入后会自行发送。
+            try {
+              socket.write('${jsonEncode(m)}\n');
+            } catch (_) {}
+          }, enabled: () => !config.aiDisabled);
           continue;
         }
         await session?.handle(msg);

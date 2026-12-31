@@ -441,6 +441,8 @@ class ChatStore extends ChangeNotifier {
       final system = [assistantSystemPrompt, ?extra, ?systemExtra].join('\n\n');
       // 工作区与联网任务需要更多轮工具调用
       for (var round = 0; round < 32; round++) {
+        // 等待工具列表期间可能已经停止或关闭了 AI：不再发出请求
+        if (stopped()) return;
         _streaming[s.id] = '';
         notifyListeners();
         AiTurnEnd? end;
@@ -484,10 +486,18 @@ class ChatStore extends ChangeNotifier {
         // 依次处理工具调用；只读操作直接执行，其余等用户确认
         for (final call in calls) {
           if (stopped()) return;
-          final result = await _handle(s, call, stopped, interactive: interactive);
-          if (stopped()) return;
+          var ran = false;
+          final result = await _handle(s, call, stopped, interactive: interactive, onRun: () => ran = true);
+          if (stopped() && !ran) return;
+          // 已经执行的操作总要记下结果，否则下次继续对话时会被当成没有执行
           s.messages.add(result);
           unawaited(_save(s));
+          if (stopped()) {
+            // 执行期间关闭了 AI：stopAll 留着 _busy，到这里这一轮才真正结束
+            _busy.remove(s.id);
+            notifyListeners();
+            return;
+          }
           notifyListeners();
         }
       }
@@ -516,6 +526,7 @@ class ChatStore extends ChangeNotifier {
     AiToolCall call,
     bool Function() stopped, {
     bool interactive = true,
+    void Function()? onRun,
   }) async {
     final h = hub;
     final pending = _pending[call.id] = PendingTool(s.id, call, h?.find(call.name));
@@ -544,10 +555,16 @@ class ChatStore extends ChangeNotifier {
           notifyListeners();
         },
         onRun: () {
+          onRun?.call();
           pending.running = true;
           notifyListeners();
         },
         approve: (tool, plan) async {
+          // 准备期间已经停止或关闭了 AI：不需要确认的操作也不再执行
+          if (stopped()) {
+            cancelled = true;
+            return false;
+          }
           final needsApproval = switch (tool.kind) {
             ToolKind.read => confirmRead(),
             ToolKind.write => !(_allowed[s.id]?.contains(call.name) ?? false),
@@ -605,7 +622,10 @@ class ChatStore extends ChangeNotifier {
   void stopAll() {
     for (final id in _busy.toList()) {
       final s = byId(id);
-      if (s != null && !isExecuting(id)) {
+      if (isExecuting(id)) {
+        // 执行到一半的操作停不下来：等它做完、记下结果后由 _run 结束这一轮
+        _gen[id] = (_gen[id] ?? 0) + 1;
+      } else if (s != null) {
         stop(s);
       } else {
         _gen[id] = (_gen[id] ?? 0) + 1;

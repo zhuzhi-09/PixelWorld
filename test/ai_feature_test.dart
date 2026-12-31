@@ -73,12 +73,7 @@ void main() {
     final chats = ChatStore.load();
     var enabledCalls = 0;
     var disabledCalls = 0;
-    final ai = AiFeature(
-      cfg,
-      chats,
-      onEnable: () async => enabledCalls++,
-      onDisable: () async => disabledCalls++,
-    );
+    final ai = AiFeature(cfg, chats, onEnable: () async => enabledCalls++, onDisable: () async => disabledCalls++);
     addTearDown(ai.dispose);
 
     expect(ai.disabled, isFalse);

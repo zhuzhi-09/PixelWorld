@@ -106,7 +106,11 @@ class _SettingsPageState extends State<SettingsPage> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SideNav(groups: _groups(l, aiEnabled: aiEnabled), value: section, onChanged: (s) => setState(() => _section = s)),
+        SideNav(
+          groups: _groups(l, aiEnabled: aiEnabled),
+          value: section,
+          onChanged: (s) => setState(() => _section = s),
+        ),
         Expanded(
           child: ContentPanel(
             child: switch (section) {
