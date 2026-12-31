@@ -218,6 +218,7 @@ void main() {
     test('翻页不重复、不遗漏', () => checkPaging(3, 45));
     test('命中的正好一页', () => checkPaging(20, 5));
     test('命中的超过一页', () => checkPaging(27, 30));
+    test('命中的达到上限', () => checkPaging(ModNames.maxMatches, 5));
 
     test('没命中的中文和英文搜索只发一次请求，参数和原来一样', () async {
       add('sodium', text: 'sodium 没有收录');

@@ -40,8 +40,8 @@ class ModNames {
   /// 能读的数据格式版本
   static const format = 1;
 
-  /// 一次最多匹配多少个：匹配的项目 ID 要放进搜索请求的网址里，不能太长
-  static const maxMatches = 60;
+  /// 一次最多匹配多少个：Modrinth 一次请求最多返回 100 个，搜索时要一次取完
+  static const maxMatches = 100;
 
   /// 当前使用的表；[load] 完成前为空表
   static ModNames get current => _current;
