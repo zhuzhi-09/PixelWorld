@@ -97,6 +97,9 @@ void main() {
   late AiSettings ai;
   var requests = 0;
 
+  /// 不为 null 时，接口等它完成后才回答一段文字（代替要求调用工具）
+  Completer<String>? answer;
+
   setUpAll(() async {
     dir = await Directory.systemTemp.createTemp('pw-ai-running-');
     Paths.appData = p.join(dir.path, 'data');
@@ -107,6 +110,20 @@ void main() {
     server.listen((req) async {
       requests++;
       await req.drain<void>();
+      req.response.headers.contentType = ContentType('text', 'event-stream');
+      final text = await answer?.future;
+      if (text != null) {
+        final chunk = {
+          'choices': [
+            {
+              'delta': {'content': text},
+            },
+          ],
+        };
+        req.response.add(utf8.encode('data: ${jsonEncode(chunk)}\n\ndata: [DONE]\n\n'));
+        await req.response.close();
+        return;
+      }
       final delta = {
         'choices': [
           {
@@ -123,7 +140,6 @@ void main() {
           },
         ],
       };
-      req.response.headers.contentType = ContentType('text', 'event-stream');
       req.response.write('data: ${jsonEncode(delta)}\n\ndata: [DONE]\n\n');
       await req.response.close();
     });
@@ -138,7 +154,10 @@ void main() {
     await server.close(force: true);
     await dir.delete(recursive: true);
   });
-  setUp(() => requests = 0);
+  setUp(() {
+    requests = 0;
+    answer = null;
+  });
 
   Future<void> settle() => Future<void>.delayed(const Duration(milliseconds: 200));
 
@@ -218,6 +237,38 @@ void main() {
     expect(requests, 0);
     expect(t.chats.streamingOf(s.id), isNull);
   });
+
+  for (final toggled in [false, true]) {
+    test(toggled ? '压缩期间关闭 AI 又马上打开：不保存摘要' : '没有关闭 AI 时，压缩照常保存摘要', () async {
+      final t = store(_FakeHub(prepare: () async {}, run: () async => ''));
+      final now = DateTime.now();
+      final s = ChatSession(
+        id: 'compact-$toggled',
+        title: '旧对话',
+        created: now,
+        updated: now,
+        messages: [
+          for (var i = 0; i < 8; i++) ...[ChatMessage('user', '问题 $i'), ChatMessage('assistant', '回答 $i')],
+        ],
+      );
+      t.chats.sessions.add(s);
+      expect(t.chats.canCompact(s), isTrue);
+      answer = Completer<String>();
+      final done = t.chats.compact(s, ai);
+      while (requests == 0) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+      if (toggled) {
+        t.setEnabled(false);
+        t.setEnabled(true);
+      }
+      answer!.complete('摘要');
+      expect(await done, !toggled);
+      expect(s.summary, toggled ? isNull : '摘要');
+      expect(t.chats.errorOf(s.id), isNull);
+      expect(t.chats.isCompacting(s.id), isFalse);
+    });
+  }
 
   test('主动关闭外部服务：正在进行的调用不重连、不重试', () async {
     final opened = <_FakeTransport>[];

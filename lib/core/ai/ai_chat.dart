@@ -270,6 +270,9 @@ class ChatStore extends ChangeNotifier {
     if (!enabled()) return false;
     final cut = _cutIndex(s);
     if (cut == null || _compacting.contains(s.id)) return false;
+    // 关闭 AI 后马上又打开时，已经停掉的压缩也不能接着保存摘要
+    final gen = _gen[s.id] ?? 0;
+    bool stopped() => !enabled() || (_gen[s.id] ?? 0) != gen;
     _compacting.add(s.id);
     _errors.remove(s.id);
     notifyListeners();
@@ -288,9 +291,10 @@ class ChatStore extends ChangeNotifier {
       final prompt = '${s.summary == null ? '' : '【已有的摘要】\n${s.summary}\n\n'}【需要压缩的对话】\n$text';
       final out = StringBuffer();
       await for (final e in aiStream(ai, compactSystemPrompt, [AiMessage('user', prompt)])) {
-        if (!enabled()) return false;
+        if (stopped()) return false;
         if (e is AiText) out.write(e.text);
       }
+      if (stopped()) return false;
       final summary = out.toString().trim();
       if (summary.isEmpty) throw AiException(tr.aiChatModelReturnedNoSummary);
       s
@@ -300,7 +304,7 @@ class ChatStore extends ChangeNotifier {
       await _save(s);
       return true;
     } catch (e) {
-      _errors[s.id] = tr.aiChatCouldntCompactContext(e);
+      if (!stopped()) _errors[s.id] = tr.aiChatCouldntCompactContext(e);
       return false;
     } finally {
       _compacting.remove(s.id);
@@ -620,6 +624,10 @@ class ChatStore extends ChangeNotifier {
 
   /// 停止全部进行中的回答，并取消所有等待确认的操作（关闭 AI 总开关时调用）
   void stopAll() {
+    // 用户手动开始的压缩不算在 _busy 里，单独作废
+    for (final id in _compacting) {
+      if (!_busy.contains(id)) _gen[id] = (_gen[id] ?? 0) + 1;
+    }
     for (final id in _busy.toList()) {
       final s = byId(id);
       if (isExecuting(id)) {
