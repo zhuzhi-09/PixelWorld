@@ -2609,6 +2609,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resourcesNoResults => 'No results';
 
   @override
+  String resourcesSearchMcmod(Object query) {
+    return 'Search MC百科 (mcmod.cn) for “$query”';
+  }
+
+  @override
   String get resourcesLoadMore => 'Load more';
 
   @override

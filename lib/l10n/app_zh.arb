@@ -864,6 +864,8 @@
   "@resourcesSort2": {"placeholders": {"sort": {}}},
   "resourcesInstallFromFile": "从文件安装",
   "resourcesNoResults": "没有找到结果",
+  "resourcesSearchMcmod": "在 MC 百科搜索「{query}」",
+  "@resourcesSearchMcmod": {"placeholders": {"query": {}}},
   "resourcesLoadMore": "加载更多",
   "resourcesRemoveFromFavorites": "取消收藏",
   "resourcesNoInstancesInstalledYet": "还没有安装任何实例",

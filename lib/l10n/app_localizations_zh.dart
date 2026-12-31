@@ -2488,6 +2488,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get resourcesNoResults => '没有找到结果';
 
   @override
+  String resourcesSearchMcmod(Object query) {
+    return '在 MC 百科搜索「$query」';
+  }
+
+  @override
   String get resourcesLoadMore => '加载更多';
 
   @override
@@ -8634,6 +8639,11 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get resourcesNoResults => '沒有找到結果';
+
+  @override
+  String resourcesSearchMcmod(Object query) {
+    return '在 MC 百科搜尋「$query」';
+  }
 
   @override
   String get resourcesLoadMore => '載入更多';

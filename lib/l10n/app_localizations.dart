@@ -4549,6 +4549,12 @@ abstract class AppLocalizations {
   /// **'没有找到结果'**
   String get resourcesNoResults;
 
+  /// No description provided for @resourcesSearchMcmod.
+  ///
+  /// In zh, this message translates to:
+  /// **'在 MC 百科搜索「{query}」'**
+  String resourcesSearchMcmod(Object query);
+
   /// No description provided for @resourcesLoadMore.
   ///
   /// In zh, this message translates to:
