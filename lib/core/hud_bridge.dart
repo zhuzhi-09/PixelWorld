@@ -37,7 +37,7 @@ class HudBridge {
   static File get _file => File(p.join(Paths.appData, 'hud_bridge.json'));
 
   static Future<void> start(LauncherConfig config, ChatStore chats) async {
-    if (_server != null) return;
+    if (_server != null || config.aiDisabled) return;
     try {
       final token = base64Url.encode([for (var i = 0; i < 18; i++) Random.secure().nextInt(256)]);
       final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
@@ -90,14 +90,19 @@ class HudBridge {
             return;
           }
           authorized = true;
-          session = HudSession(chats, () => AiSettings.load(config), (m) {
-            // 不要每条都 flush：上一次 flush 还没结束时再 write 会抛出
-            // 「StreamSink is bound to a stream」，连续发出的消息（例如状态和确认卡片）就丢了。
-            // Socket 写入后会自行发送。
-            try {
-              socket.write('${jsonEncode(m)}\n');
-            } catch (_) {}
-          });
+          session = HudSession(
+            chats,
+            () => AiSettings.load(config),
+            (m) {
+              // 不要每条都 flush：上一次 flush 还没结束时再 write 会抛出
+              // 「StreamSink is bound to a stream」，连续发出的消息（例如状态和确认卡片）就丢了。
+              // Socket 写入后会自行发送。
+              try {
+                socket.write('${jsonEncode(m)}\n');
+              } catch (_) {}
+            },
+            enabled: () => !config.aiDisabled,
+          );
           continue;
         }
         await session?.handle(msg);
@@ -116,17 +121,22 @@ class HudBridge {
 
 /// 一个游戏内连接上的请求处理，与网络无关，便于测试
 class HudSession {
-  HudSession(this.chats, this.settings, this.send);
+  HudSession(this.chats, this.settings, this.send, {bool Function()? enabled}) : _enabled = enabled ?? (() => true);
 
   final ChatStore chats;
   final AiSettings Function() settings;
   final void Function(Map<String, dynamic>) send;
+  final bool Function() _enabled;
 
   /// 正在转发的回答：请求 id → 监听
   final _watching = <int, void Function()>{};
 
   Future<void> handle(Map<String, dynamic> msg) async {
     final id = (msg['id'] as num?)?.toInt() ?? 0;
+    if (!_enabled()) {
+      send({'type': 'error', 'id': id, 'message': tr.aiFeatureDisabled});
+      return;
+    }
     switch ('${msg['type']}') {
       case 'list':
         send({

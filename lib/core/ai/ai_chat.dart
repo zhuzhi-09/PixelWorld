@@ -187,6 +187,9 @@ class ChatStore extends ChangeNotifier {
   /// 工具的统一出入口（内置服务与外部 MCP 服务），由 AppState 设置
   McpHub? hub;
 
+  /// AI 功能总开关（由 AppState 绑定到 [AiFeature.enabled]）
+  bool Function() enabled = () => true;
+
   /// 是否向模型提供操作，以及只读操作是否也需要确认
   bool Function() toolsEnabled = () => true;
   bool Function() confirmRead = () => false;
@@ -264,6 +267,7 @@ class ChatStore extends ChangeNotifier {
 
   /// 把较早的对话压缩成摘要；成功时返回 true
   Future<bool> compact(ChatSession s, AiSettings ai) async {
+    if (!enabled()) return false;
     final cut = _cutIndex(s);
     if (cut == null || _compacting.contains(s.id)) return false;
     _compacting.add(s.id);
@@ -284,6 +288,7 @@ class ChatStore extends ChangeNotifier {
       final prompt = '${s.summary == null ? '' : '【已有的摘要】\n${s.summary}\n\n'}【需要压缩的对话】\n$text';
       final out = StringBuffer();
       await for (final e in aiStream(ai, compactSystemPrompt, [AiMessage('user', prompt)])) {
+        if (!enabled()) return false;
         if (e is AiText) out.write(e.text);
       }
       final summary = out.toString().trim();
@@ -344,6 +349,7 @@ class ChatStore extends ChangeNotifier {
     bool interactive = true,
     bool focus = true,
   }) {
+    if (!enabled()) throw AiException(tr.aiFeatureDisabled);
     final now = DateTime.now();
     final s =
         session ?? ChatSession(id: newId(), title: title ?? titleFrom(text), created: now, updated: now, messages: []);
@@ -389,7 +395,7 @@ class ChatStore extends ChangeNotifier {
 
   /// 重新生成：去掉最后一条文字回答（如果有），再次请求
   void retry(ChatSession s, AiSettings ai) {
-    if (isBusy(s.id) || s.messages.isEmpty) return;
+    if (!enabled() || isBusy(s.id) || s.messages.isEmpty) return;
     final last = s.messages.last;
     if (last.role == 'assistant' && last.toolCalls.isEmpty) s.messages.removeLast();
     unawaited(_run(s, ai));
@@ -419,8 +425,9 @@ class ChatStore extends ChangeNotifier {
   }
 
   Future<void> _run(ChatSession s, AiSettings ai, {String? systemExtra, bool interactive = true}) async {
+    if (!enabled()) return;
     final gen = _gen[s.id] ?? 0;
-    bool stopped() => (_gen[s.id] ?? 0) != gen;
+    bool stopped() => !enabled() || (_gen[s.id] ?? 0) != gen;
     _errors.remove(s.id);
     _busy.add(s.id);
     _bump(s);
@@ -591,6 +598,24 @@ class ChatStore extends ChangeNotifier {
     }
     s.updated = DateTime.now();
     unawaited(_save(s));
+    notifyListeners();
+  }
+
+  /// 停止全部进行中的回答，并取消所有等待确认的操作（关闭 AI 总开关时调用）
+  void stopAll() {
+    for (final id in _busy.toList()) {
+      final s = byId(id);
+      if (s != null && !isExecuting(id)) {
+        stop(s);
+      } else {
+        _gen[id] = (_gen[id] ?? 0) + 1;
+        _busy.remove(id);
+        _streaming.remove(id);
+      }
+    }
+    for (final m in _pending.values.toList()) {
+      if (m.waiting) m._decision!.complete(false);
+    }
     notifyListeners();
   }
 

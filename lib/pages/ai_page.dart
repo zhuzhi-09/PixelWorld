@@ -36,6 +36,7 @@ List<String> _suggestions(AppLocalizations l) => [
 /// 用 AI 分析崩溃：确认发送内容后新建会话，并切换到 AI 页
 Future<void> startAiDiagnosis(BuildContext context, CrashReport report) async {
   final state = AppScope.read(context);
+  if (!state.ai.enabled) return;
   final nav = ShellNav.of(context);
   final existing = report.sessionId == null ? null : state.chats.byId(report.sessionId!);
   if (existing != null) {

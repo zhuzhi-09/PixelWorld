@@ -1722,5 +1722,12 @@
   "touchTipInstalled": "已為 {instance} 安裝 TouchController，下次啟動生效",
   "touchTipBodyLaunch": "TouchController 是第三方模組，為 Java 版帶來基岩版風格的觸控操作，按鍵佈局可以自己調整。它還在早期開發階段，可能會遇到問題。\n\n裝進「{instance}」後，這次啟動就由它接管遊戲內的觸控，並隱藏內建的虛擬按鍵；想換回來，在模組裡停用它就行。",
   "touchTipLaunchAnyway": "直接啟動",
-  "touchTipInstallAndLaunch": "安裝並啟動"
+  "touchTipInstallAndLaunch": "安裝並啟動",
+  "settingsDisableAi": "關閉全部 AI 功能",
+  "settingsDisableAiHint": "開啟後停用軟體內所有 AI 功能並隱藏相關入口；已有設定與對話記錄不會被刪除",
+  "aiFeatureDisabled": "AI 功能已在設定中關閉",
+  "gameHudHintNoAi": "在遊戲畫面上顯示一個可拖曳的小球，點開可以查看基本資訊",
+  "diagnoseNoKnownProblemMatchedNoAi": "沒有匹配到已知的問題，可以查看日誌或錯誤分析。",
+  "diagnoseUseLogExcerptBelow": "可以查看下面的日誌摘錄自行判斷",
+  "toolsLauncherFirstMatchesCommonNoAi": "啟動器會用本機規則匹配常見問題；遊戲崩潰時會自動彈出提示。"
 }

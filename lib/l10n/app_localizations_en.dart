@@ -6364,6 +6364,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get touchTipInstallAndLaunch => 'Install and launch';
+
+  @override
+  String get settingsDisableAi => 'Disable all AI features';
+
+  @override
+  String get settingsDisableAiHint =>
+      'Disables all AI features and hides their entry points across the launcher; existing settings and chat history are kept';
+
+  @override
+  String get aiFeatureDisabled => 'AI features are disabled in Settings';
+
+  @override
+  String get gameHudHintNoAi => 'Shows a draggable bubble over the game; tap it for basic info';
+
+  @override
+  String get diagnoseNoKnownProblemMatchedNoAi => 'No known problem matched; you can check the log or error analysis.';
+
+  @override
+  String get diagnoseUseLogExcerptBelow => 'Read the log excerpt below to inspect it yourself';
+
+  @override
+  String get toolsLauncherFirstMatchesCommonNoAi =>
+      'The launcher matches common problems with local rules. A prompt appears automatically when the game crashes.';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).

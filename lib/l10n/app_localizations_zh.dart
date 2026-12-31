@@ -6150,6 +6150,27 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get touchTipInstallAndLaunch => '安装并启动';
+
+  @override
+  String get settingsDisableAi => '关闭全部 AI 功能';
+
+  @override
+  String get settingsDisableAiHint => '开启后禁用软件内所有 AI 功能并隐藏相关入口；已有配置和对话记录不会被删除';
+
+  @override
+  String get aiFeatureDisabled => 'AI 功能已在设置中关闭';
+
+  @override
+  String get gameHudHintNoAi => '在游戏画面上显示一个可拖动的小球，点开可以看基础信息';
+
+  @override
+  String get diagnoseNoKnownProblemMatchedNoAi => '没有匹配到已知的问题，可以查看日志或错误分析。';
+
+  @override
+  String get diagnoseUseLogExcerptBelow => '可以查看下面的日志摘录自行判断';
+
+  @override
+  String get toolsLauncherFirstMatchesCommonNoAi => '启动器会用本地规则匹配常见问题；游戏崩溃时会自动弹出提示。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -12298,4 +12319,25 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get touchTipInstallAndLaunch => '安裝並啟動';
+
+  @override
+  String get settingsDisableAi => '關閉全部 AI 功能';
+
+  @override
+  String get settingsDisableAiHint => '開啟後停用軟體內所有 AI 功能並隱藏相關入口；已有設定與對話記錄不會被刪除';
+
+  @override
+  String get aiFeatureDisabled => 'AI 功能已在設定中關閉';
+
+  @override
+  String get gameHudHintNoAi => '在遊戲畫面上顯示一個可拖曳的小球，點開可以查看基本資訊';
+
+  @override
+  String get diagnoseNoKnownProblemMatchedNoAi => '沒有匹配到已知的問題，可以查看日誌或錯誤分析。';
+
+  @override
+  String get diagnoseUseLogExcerptBelow => '可以查看下面的日誌摘錄自行判斷';
+
+  @override
+  String get toolsLauncherFirstMatchesCommonNoAi => '啟動器會用本機規則匹配常見問題；遊戲崩潰時會自動彈出提示。';
 }

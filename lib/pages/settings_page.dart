@@ -50,11 +50,15 @@ class _SettingsPageState extends State<SettingsPage> {
     super.dispose();
   }
 
+  static bool _isAiSection(_Section s) => s == _Section.ai || s == _Section.aiTools || s == _Section.aiWorkspace;
+
   void _onRequest() {
     final s = _Section.values.asNameMap()[settingsSectionRequest.value];
     if (s == null) return;
     settingsSectionRequest.value = null;
-    if (mounted) setState(() => _section = s);
+    if (!mounted) return;
+    if (_isAiSection(s) && !AppScope.read(context).ai.enabled) return;
+    setState(() => _section = s);
   }
 
   /// AI 的几个小节共用的外框
@@ -71,7 +75,7 @@ class _SettingsPageState extends State<SettingsPage> {
     ],
   );
 
-  static List<SideNavGroup<_Section>> _groups(AppLocalizations l) => [
+  static List<SideNavGroup<_Section>> _groups(AppLocalizations l, {required bool aiEnabled}) => [
     SideNavGroup(l.settingsGroupGame, [
       SideNavItem(_Section.accounts, l.oobeAccount, Icons.person_outline),
       SideNavItem(_Section.launch, l.settingsLaunch, Icons.rocket_launch_outlined),
@@ -82,11 +86,12 @@ class _SettingsPageState extends State<SettingsPage> {
       SideNavItem(_Section.appearance, l.settingsAppearance, Icons.palette_outlined),
       SideNavItem(_Section.misc, l.settingsMisc, Icons.tune),
     ]),
-    SideNavGroup('AI', [
-      SideNavItem(_Section.ai, l.settingsAiModel, Icons.auto_awesome_outlined),
-      SideNavItem(_Section.aiTools, l.settingsAiTools, Icons.extension_outlined),
-      SideNavItem(_Section.aiWorkspace, l.settingsAiWorkspace, Icons.travel_explore),
-    ]),
+    if (aiEnabled)
+      SideNavGroup('AI', [
+        SideNavItem(_Section.ai, l.settingsAiModel, Icons.auto_awesome_outlined),
+        SideNavItem(_Section.aiTools, l.settingsAiTools, Icons.extension_outlined),
+        SideNavItem(_Section.aiWorkspace, l.settingsAiWorkspace, Icons.travel_explore),
+      ]),
     SideNavGroup(l.settingsGroupAbout, [
       SideNavItem(_Section.about, l.settingsAbout, Icons.info_outline),
       SideNavItem(_Section.docs, l.settingsDocs, Icons.menu_book_outlined),
@@ -96,13 +101,15 @@ class _SettingsPageState extends State<SettingsPage> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final aiEnabled = AppScope.of(context).ai.enabled;
+    final section = !aiEnabled && _isAiSection(_section) ? _Section.misc : _section;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SideNav(groups: _groups(l), value: _section, onChanged: (s) => setState(() => _section = s)),
+        SideNav(groups: _groups(l, aiEnabled: aiEnabled), value: section, onChanged: (s) => setState(() => _section = s)),
         Expanded(
           child: ContentPanel(
-            child: switch (_section) {
+            child: switch (section) {
               _Section.accounts => ListView(
                 padding: const EdgeInsets.fromLTRB(6, 2, 16, 16),
                 children: [

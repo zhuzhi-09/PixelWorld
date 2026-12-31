@@ -326,13 +326,15 @@ class McpHub {
   }
 
   /// 正在使用的服务
-  List<McpServer> get active => [
-    game,
-    if (state.config.aiWorkspace) workspace,
-    if (state.config.aiWeb) web,
-    for (final s in externals)
-      if (s.config.enabled) s,
-  ];
+  List<McpServer> get active => !state.ai.enabled
+      ? const []
+      : [
+          game,
+          if (state.config.aiWorkspace) workspace,
+          if (state.config.aiWeb) web,
+          for (final s in externals)
+            if (s.config.enabled) s,
+        ];
 
   McpPolicy policyOf(String serverId) => McpPolicy.parse(state.config.aiMcpPolicy[serverId]);
 
@@ -347,6 +349,7 @@ class McpHub {
 
   /// 连接所有打开的外部服务并列出工具，用于在设置里显示状态
   Future<void> probe() async {
+    if (!state.ai.enabled) return;
     await Future.wait([
       for (final s in externals)
         if (s.config.enabled) _toolsOf(s),
@@ -356,6 +359,7 @@ class McpHub {
 
   /// 列出所有可用工具（外部服务连不上时跳过，原因见 [McpServer.error]）
   Future<List<AiTool>> specs() async {
+    if (!state.ai.enabled) return const [];
     final lists = await Future.wait([for (final s in active) _toolsOf(s)]);
     statusVersion.value++;
     _cache.clear();
@@ -392,6 +396,7 @@ class McpHub {
     void Function(HubTool tool, ToolPlan plan)? onPlan,
     void Function()? onRun,
   }) async {
+    if (!state.ai.enabled) return HubOutcome('error', tr.aiFeatureDisabled);
     final tool = _cache[name] ?? find(name);
     if (tool == null || !active.contains(tool.server)) {
       return HubOutcome('error', '没有名为 $name 的工具（可能所属的服务已经关闭）');
@@ -408,9 +413,11 @@ class McpHub {
   }
 
   Future<void> closeAll() async {
+    _cache.clear();
     for (final s in _external.values) {
       await s.close();
     }
+    statusVersion.value++;
   }
 }
 
