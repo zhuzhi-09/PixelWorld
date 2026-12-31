@@ -13,6 +13,7 @@ Material Design 3 界面 · Windows / macOS / Linux / Android · 开源免费<br
 [![总下载量](https://img.shields.io/github/downloads/zhuzhi-09/PixelWorld/total?label=%E6%80%BB%E4%B8%8B%E8%BD%BD%E9%87%8F&color=1370F3)](https://github.com/zhuzhi-09/PixelWorld/releases)
 [![许可证](https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-Apache--2.0-1370F3)](LICENSE)
 [![Flutter](https://img.shields.io/badge/Flutter-3.47.9-1370F3?logo=flutter&logoColor=white)](https://flutter.dev)
+[![Bilibili](https://img.shields.io/badge/Bilibili-%E7%AB%B9%E7%BA%B8-FB7299?logo=bilibili&logoColor=white)](https://space.bilibili.com/513302877)
 
 [![Windows](https://img.shields.io/badge/Windows-x64%20%7C%20ARM64-0078D4?style=flat)](https://github.com/zhuzhi-09/PixelWorld/releases/latest)
 [![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=flat&logo=android&logoColor=white)](https://github.com/zhuzhi-09/PixelWorld/releases/latest)
