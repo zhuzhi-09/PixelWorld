@@ -1458,7 +1458,7 @@
   "microsoftUnderageAccountsNeedJoin": "未成年帳戶需要加入家庭組後才能登入",
   "microsoftMinecraftRejectedAzureApp": "Minecraft 拒絕了這個 Azure 應用（{status} Invalid app registration）。新應用需要先透過 Mojang 的審核（https://aka.ms/mce-reviewappid），審核透過後要用同一個 Client ID 重新登入；剛透過時可能要等一段時間才生效",
   "microsoftRequestFailed": "請求失敗（{status}）：{url}{reason}",
-  "microsoftAccountDoesntOwnMinecraft": "該帳戶沒有購買 Minecraft: Java Edition",
+  "microsoftAccountDoesntOwnMinecraft": "沒有找到 Java 版檔案。可能是還沒有購買、登入了別的微軟帳戶，或者買了還沒有在 minecraft.net 設定遊戲名稱",
   "microsoftCouldntGetProfile": "取得檔案失敗（{status}）{reason}",
   "microsoftSetAzureAppClient": "請先在「設定 - 其他」中填寫 Azure 應用 Client ID",
   "microsoftSignAccountHasExpired": "帳戶 {name} 的登入已過期（匯入自 PCL-CE，無法續期），請使用微軟登入重新新增",

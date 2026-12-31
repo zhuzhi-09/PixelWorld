@@ -5146,7 +5146,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get microsoftAccountDoesntOwnMinecraft => '该账户没有购买 Minecraft: Java Edition';
+  String get microsoftAccountDoesntOwnMinecraft => '没有找到 Java 版档案。可能是还没有购买、登录了别的微软账户，或者买了还没有在 minecraft.net 设置游戏名';
 
   @override
   String microsoftCouldntGetProfile(Object status, Object reason) {
@@ -11294,7 +11294,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get microsoftAccountDoesntOwnMinecraft => '該帳戶沒有購買 Minecraft: Java Edition';
+  String get microsoftAccountDoesntOwnMinecraft => '沒有找到 Java 版檔案。可能是還沒有購買、登入了別的微軟帳戶，或者買了還沒有在 minecraft.net 設定遊戲名稱';
 
   @override
   String microsoftCouldntGetProfile(Object status, Object reason) {
