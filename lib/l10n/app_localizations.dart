@@ -8856,7 +8856,7 @@ abstract class AppLocalizations {
   /// No description provided for @microsoftAccountDoesntOwnMinecraft.
   ///
   /// In zh, this message translates to:
-  /// **'该账户没有购买 Minecraft: Java Edition'**
+  /// **'没有找到 Java 版档案。可能是还没有购买、登录了别的微软账户，或者买了还没有在 minecraft.net 设置游戏名'**
   String get microsoftAccountDoesntOwnMinecraft;
 
   /// No description provided for @microsoftCouldntGetProfile.

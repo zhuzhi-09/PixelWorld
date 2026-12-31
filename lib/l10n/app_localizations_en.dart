@@ -5343,7 +5343,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get microsoftAccountDoesntOwnMinecraft => 'This account doesn\'t own Minecraft: Java Edition';
+  String get microsoftAccountDoesntOwnMinecraft =>
+      'No Java Edition profile found. You may not own the game yet, may have signed in with a different Microsoft account, or may still need to choose a player name on minecraft.net';
 
   @override
   String microsoftCouldntGetProfile(Object status, Object reason) {
