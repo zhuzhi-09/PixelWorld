@@ -1,24 +1,74 @@
+<div align="center">
+
+<img src=".github/images/logo.png" width="128" alt="Pixel World 图标">
+
 # Pixel World
 
-Pixel World 是一个跨平台的 Minecraft 启动器，本项目为轻度使用 PCL 仓储库，二级与三级菜单界面布局参考 [PCL 社区版（PCL-CE）](https://www.pclc.cc)，视觉上遵循 Google 的 Material Design 3 设计语言，使用 Flutter 开发，目标平台为 Windows、macOS、Linux 与 Android。
+**好看、顺手的跨平台 Minecraft Java 版启动器**
+
+Material Design 3 界面 · Windows / macOS / Linux / Android · 开源免费<br>
+<sub>第三方启动器，与 Mojang、Microsoft 和 PCL 官方无关</sub>
+
+[![最新版本](https://img.shields.io/github/v/release/zhuzhi-09/PixelWorld?label=%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC&color=1370F3)](https://github.com/zhuzhi-09/PixelWorld/releases/latest)
+[![下载次数](https://img.shields.io/github/downloads/zhuzhi-09/PixelWorld/total?label=%E4%B8%8B%E8%BD%BD%E6%AC%A1%E6%95%B0&color=1370F3)](https://github.com/zhuzhi-09/PixelWorld/releases)
+[![许可证](https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-Apache--2.0-1370F3)](LICENSE)
+[![Flutter](https://img.shields.io/badge/Flutter-3.47.9-1370F3?logo=flutter&logoColor=white)](https://flutter.dev)
+
+[**下载**](https://github.com/zhuzhi-09/PixelWorld/releases/latest) · [官网](https://pixelworld.paperzhu.com) · [使用文档](https://pixelworld.paperzhu.com/docs/) · [反馈问题](https://github.com/zhuzhi-09/PixelWorld/issues) · [赞助](https://afdian.com/a/Paper_Zhu)
+
+<img src=".github/images/home-split.webp" width="860" alt="首页的「上下」布局：背景图片铺满窗口，操作栏变成毛玻璃">
+
+</div>
+
+## 三种首页，随你换
+
+<table>
+<tr>
+<td width="50%"><img src=".github/images/home-standard.webp" alt="「标准」布局"></td>
+<td width="50%"><img src=".github/images/home-minimal.webp" alt="「极简」布局"></td>
+</tr>
+<tr>
+<td align="center"><b>标准</b>：常用功能都在第一屏</td>
+<td align="center"><b>极简</b>：只留壁纸和开始按钮</td>
+</tr>
+</table>
+
+上面的大图是「上下」布局。换上自己的壁纸，面板会变成毛玻璃，主题色从图里自动取。
+
+## 亮点
+
+<table>
+<tr><td nowrap>🧩 <b>九种加载器</b></td><td>Forge、NeoForge、Fabric、Quilt、OptiFine 等直接在启动器里装，安卓上也能装 Forge 和 NeoForge</td></tr>
+<tr><td nowrap>📦 <b>装模组不求人</b></td><td>直接搜索 Modrinth，前置自动装好；常用模组可以用中文名搜（0.3.6 起）</td></tr>
+<tr><td nowrap>📱 <b>手机也能玩</b></td><td>安卓内置游戏运行时，支持 1.7 到 26.x，自带触屏按键</td></tr>
+<tr><td nowrap>🤖 <b>AI 帮你排错</b></td><td>游戏崩了让 AI 读日志，还能帮你装模组；接口自己填，不想用可以全部关掉（0.3.6 起）</td></tr>
+<tr><td nowrap>🔄 <b>电脑手机互传</b></td><td>同一 Wi-Fi 下直接传存档、模组和配置</td></tr>
+<tr><td nowrap>🔒 <b>不收集数据</b></td><td>没有统计，也没有崩溃上报</td></tr>
+</table>
+
+## 下载
+
+| 平台 | 选哪个文件 | 说明 |
+|---|---|---|
+| **Windows** | `*-windows-x64-setup.exe`，或便携版 `*-portable.zip` | 骁龙等 ARM 处理器的电脑选 `arm64`（测试版） |
+| **Android** | `*-android-arm64.apk` | 需要 Android 8.0 及以上、64 位 ARM |
+| **macOS** | `*-macos.dmg` | 需要 macOS 12 及以上，Apple 芯片与 Intel 通用；没有经过 Apple 公证 |
+| **Linux** | deb、rpm、Arch 包、AppImage、tar.gz | 测试中，只在 [Nightly](https://github.com/zhuzhi-09/PixelWorld/releases/tag/nightly) 里提供，支持 x86_64 与 ARM64；需要 Ubuntu 24.04 及以上，或 glibc 2.39 及以上的发行版 |
+
+- [**正式版**](https://github.com/zhuzhi-09/PixelWorld/releases/latest)：推荐大多数人使用。
+- [**Nightly**](https://github.com/zhuzhi-09/PixelWorld/releases/tag/nightly)：`main` 分支每次更新后自动构建，包含最新改动，可能不稳定。版本号为「正式版本号-日期-提交号」，例如 `0.3.5-270101-b59213a`。
+
+## 关于本项目
+
+Pixel World 使用 Flutter 开发，视觉上遵循 Google 的 Material Design 3 设计语言。本项目为轻度使用 PCL 仓储库，二级与三级菜单界面布局参考 [PCL 社区版（PCL-CE）](https://www.pclc.cc)。
 
 > [!IMPORTANT]
 > **Pixel World 是第三方 Minecraft 启动器，本项目为轻度使用 [Plain Craft Launcher（PCL）](https://github.com/Meloong-Git/PCL) 仓储库**，由第三方开发和维护，与 PCL 及其作者龙腾猫跃无关，也不代表 PCL 官方。请勿就本软件的问题打扰 PCL 作者。
 
 本项目遵循 PCL 的[《PCL 存储库合理使用指南》](PCL-GUIDE.md)，保留必要的 PCL 署名、兼容说明，并公开源代码。
 
-## 状态
-
-项目仍在开发中，已经可以日常使用。
-
-| 平台 | 状态 |
-|---|---|
-| Windows | 可用（x64；ARM64 为测试版，骁龙等 ARM 处理器的电脑原生运行） |
-| Android | 可用（需要 Android 8.0 及以上、64 位 ARM），游戏运行时见 [android/runtime](android/runtime/NOTICE.md) |
-| macOS | 可用（macOS 12 及以上，Apple 芯片与 Intel 通用，Apple 芯片上 1.12.2 到最新版本均已实测）；没有经过 Apple 公证 |
-| Linux | 测试中，只在 Nightly 里提供（x86_64 与 ARM64 的 deb、rpm、Arch 包、AppImage 与 tar.gz，需要 Ubuntu 24.04 及以上，或 glibc 2.39 及以上的发行版） |
-
-### 已支持
+<details>
+<summary><b>完整功能列表</b></summary>
 
 - **版本**：下载与安装原版（正式版、快照、远古版、愚人节版本）；版本选择、改名、复制、删除；版本隔离（与 PCL-CE 规则相同）；每个版本单独的 Java、内存、参数等设置。
 - **模组加载器**：Forge、NeoForge、Fabric、Quilt、Legacy Fabric、LiteLoader、Cleanroom、OptiFine（独立安装，或作为模组与加载器一起安装）、LabyMod。需要运行安装器的 Forge、NeoForge、Cleanroom 与 OptiFine 在安卓上也能直接安装。
@@ -34,25 +84,23 @@ Pixel World 是一个跨平台的 Minecraft 启动器，本项目为轻度使用
 - **从 PCL-CE 迁移**：导入全局设置、游戏文件夹与账户；直接使用 PCL-CE 的版本文件夹与版本设置。
 - **安卓**：内置游戏运行时，支持 1.7 及以上的 Java 版（到 26.x）；渲染器可选 Krypton Wrapper（大多数版本的默认选择）、MobileGlues、Zink（Adreno 上使用 Turnip）、系统 GLES；触屏操作按键与摇杆，也可以一键装 TouchController 模组。
 
-### 下一步
+安卓的游戏运行时见 [android/runtime](android/runtime/NOTICE.md)。macOS 的 Apple 芯片上，1.12.2 到最新版本均已实测。
+
+</details>
+
+<details>
+<summary><b>接下来打算做的</b></summary>
 
 - 安卓上运行自选的 jar 文件。
 - 安卓与 macOS 上用系统密钥库（Android Keystore、钥匙串）加密账户与 API Key。
-
-### 计划支持
-
 - Linux 正式版与更多发行版验证。
 - CurseForge 整合包安装。
 - 安卓：手柄、自定义按键布局。
 
-## 下载
+</details>
 
-在 [Releases](https://github.com/zhuzhi-09/PixelWorld/releases) 页面或[官网](https://pixelworld.paperzhu.com)下载：
-
-- **正式版**：推送 `v*` 标签时自动构建发布。
-- **Nightly**：`main` 分支每次更新后自动构建，发布为名为 `nightly` 的预发布版本，包含最新改动，可能不稳定。版本号为「正式版本号-日期-提交号」，例如 `0.3.5-270101-b59213a`。
-
-## 构建
+<details>
+<summary><b>自己构建</b></summary>
 
 需要 Flutter 3.47.9（与 CI 一致）。Windows 构建另需 Visual Studio 2022 的“使用 C++ 的桌面开发”工作负载（含 C++ CMake 工具）。
 
@@ -81,6 +129,8 @@ flutter build apk --release --target-platform android-arm64 --no-tree-shake-icon
 ```
 
 自动发布由 [.github/workflows/release.yml](.github/workflows/release.yml) 完成，PR 的自动检查与试用包由 [.github/workflows/ci.yml](.github/workflows/ci.yml) 完成。官网的更新信息用仓库 Secret `UPDATE_SIGNING_KEY`（Ed25519）签名。安卓的发布签名来自仓库 Secrets：`ANDROID_KEYSTORE_BASE64`（密钥库的 base64）、`ANDROID_KEYSTORE_PASSWORD`、`ANDROID_KEY_ALIAS`、`ANDROID_KEY_PASSWORD`；没有配置时使用调试签名。
+
+</details>
 
 ## 许可证
 
