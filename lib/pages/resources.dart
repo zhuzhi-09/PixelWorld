@@ -63,12 +63,13 @@ class _ResourceBrowserState extends State<ResourceBrowser> {
   InstanceInfo? _fitTarget(AppState state) =>
       widget.target != null ? state.instance(widget.target!) : state.selectedVersion;
 
-  Future<void> _search({bool more = false}) async {
+  /// [more] 接着翻页，[retry] 失败后重试：两者都沿用上次搜索的词，不用输入框里还没搜索的内容
+  Future<void> _search({bool more = false, bool retry = false}) async {
     final state = AppScope.read(context);
     final current = _fitTarget(state);
     final gen = ++_generation;
     setState(() {
-      if (!more) _searched = _query.text.trim();
+      if (!more && !retry) _searched = _query.text.trim();
       _loading = true;
       _error = null;
       if (!more) _hits.clear();
@@ -94,6 +95,17 @@ class _ResourceBrowserState extends State<ResourceBrowser> {
     } finally {
       if (gen == _generation && mounted) setState(() => _loading = false);
     }
+  }
+
+  Future<void> _openMcmod() async {
+    final url = mcmodSearchUrl(_searched);
+    var ok = false;
+    try {
+      ok = await launchUrl(url, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      // 没有能打开网页的程序
+    }
+    if (!ok && mounted) toast(context, context.l10n.fileViewerCantOpen(url));
   }
 
   Future<void> _installFromFile() async {
@@ -261,7 +273,7 @@ class _ResourceBrowserState extends State<ResourceBrowser> {
             alignment: Alignment.centerLeft,
             child: OnBackground(
               builder: (context, fg, _) => TextButton.icon(
-                onPressed: () => launchUrl(mcmodSearchUrl(_searched), mode: LaunchMode.externalApplication),
+                onPressed: _openMcmod,
                 style: TextButton.styleFrom(foregroundColor: fg),
                 icon: const Icon(Icons.open_in_new, size: 18),
                 label: Text(context.l10n.resourcesSearchMcmod(_searched), maxLines: 1, overflow: TextOverflow.ellipsis),
@@ -278,7 +290,10 @@ class _ResourceBrowserState extends State<ResourceBrowser> {
                         builder: (context, fg, _) => Text(_error!, style: TextStyle(color: fg)),
                       ),
                       const SizedBox(height: 12),
-                      FilledButton.tonal(onPressed: _search, child: Text(context.l10n.deviceLoginDialogRetry)),
+                      FilledButton.tonal(
+                        onPressed: () => _search(retry: true),
+                        child: Text(context.l10n.deviceLoginDialogRetry),
+                      ),
                     ],
                   ),
                 )

@@ -64,8 +64,18 @@ void main() {
     await tester.enterText(find.byType(TextField), '别的');
     await tester.pump();
     expect(find.text('在 MC 百科搜索「冷门模组」'), findsOneWidget);
+    // 重试的是失败的那次搜索；测试里没有浏览器，点链接会提示打不开
+    await tester.tap(find.text('重试'));
+    await tester.pump(const Duration(seconds: 5));
+    expect(find.text('在 MC 百科搜索「冷门模组」'), findsOneWidget);
+    await tester.tap(find.text('在 MC 百科搜索「冷门模组」'));
+    // 插件没有实现，要等真实的平台通道回复
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.textContaining('打不开：https://search.mcmod.cn/'), findsOneWidget);
     await search('钠');
-    expect(find.textContaining('MC 百科'), findsNothing);
+    expect(find.textContaining('在 MC 百科搜索'), findsNothing);
 
     await show(const Locale('en'));
     await search('冷门模组');
