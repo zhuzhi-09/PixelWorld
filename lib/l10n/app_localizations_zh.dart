@@ -427,7 +427,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get aboutDisclaimer =>
-      'Pixel World 是第三方 Minecraft 启动器，本项目为轻度使用 PCL 仓储库，界面布局参考 PCL 社区版（PCL-CE）。PCL 由龙腾猫跃开发，本软件与 PCL 及其作者无关，也不代表 PCL 官方。请勿就本软件的问题打扰 PCL 作者。本软件不是 Mojang 或 Microsoft 的官方产品，未经它们认可，也与它们没有关联；Minecraft 是 Mojang Synergies AB 的商标。';
+      'Pixel World 是第三方 Minecraft 启动器，本项目为轻度使用 PCL 仓储库，二级与三级菜单的界面布局参考 PCL 社区版（PCL-CE）。PCL 由龙腾猫跃开发，本软件与 PCL 及其作者无关，也不代表 PCL 官方。请勿就本软件的问题打扰 PCL 作者。本软件不是 Mojang 或 Microsoft 的官方产品，未经它们认可，也与它们没有关联；Minecraft 是 Mojang Synergies AB 的商标。';
 
   @override
   String get aboutSource => '源代码';
@@ -6574,7 +6574,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get aboutDisclaimer =>
-      'Pixel World 是第三方 Minecraft 啟動器，本專案為輕度使用 PCL 存放庫，介面版面參考 PCL 社群版（PCL-CE）。PCL 由龍騰貓躍開發，本軟體與 PCL 及其作者無關，也不代表 PCL 官方。請勿就本軟體的問題打擾 PCL 作者。本軟體不是 Mojang 或 Microsoft 的官方產品，未經它們認可，也與它們沒有關聯；Minecraft 是 Mojang Synergies AB 的商標。';
+      'Pixel World 是第三方 Minecraft 啟動器，本專案為輕度使用 PCL 存放庫，二級與三級選單的介面版面參考 PCL 社群版（PCL-CE）。PCL 由龍騰貓躍開發，本軟體與 PCL 及其作者無關，也不代表 PCL 官方。請勿就本軟體的問題打擾 PCL 作者。本軟體不是 Mojang 或 Microsoft 的官方產品，未經它們認可，也與它們沒有關聯；Minecraft 是 Mojang Synergies AB 的商標。';
 
   @override
   String get aboutSource => '原始碼';

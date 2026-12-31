@@ -133,7 +133,7 @@
   "aboutDeveloper": "Pixel World 的開發者",
   "aboutSponsor": "贊助作者",
   "aboutAppVersion": "Pixel World 啟動器 {version}",
-  "aboutDisclaimer": "Pixel World 是第三方 Minecraft 啟動器，本專案為輕度使用 PCL 存放庫，介面版面參考 PCL 社群版（PCL-CE）。PCL 由龍騰貓躍開發，本軟體與 PCL 及其作者無關，也不代表 PCL 官方。請勿就本軟體的問題打擾 PCL 作者。本軟體不是 Mojang 或 Microsoft 的官方產品，未經它們認可，也與它們沒有關聯；Minecraft 是 Mojang Synergies AB 的商標。",
+  "aboutDisclaimer": "Pixel World 是第三方 Minecraft 啟動器，本專案為輕度使用 PCL 存放庫，二級與三級選單的介面版面參考 PCL 社群版（PCL-CE）。PCL 由龍騰貓躍開發，本軟體與 PCL 及其作者無關，也不代表 PCL 官方。請勿就本軟體的問題打擾 PCL 作者。本軟體不是 Mojang 或 Microsoft 的官方產品，未經它們認可，也與它們沒有關聯；Minecraft 是 Mojang Synergies AB 的商標。",
   "aboutSource": "原始碼",
   "aboutSourceHint": "Pixel World 以 Apache-2.0 授權條款開源",
   "aboutGuide": "PCL 存放庫合理使用指南",
