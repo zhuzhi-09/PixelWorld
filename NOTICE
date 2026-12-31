@@ -1,0 +1,62 @@
+Pixel World
+Copyright 2026 zhuzhi-09 and Pixel World contributors
+
+本仓库自身的代码以 Apache License 2.0 授权，全文见 LICENSE；下文另有说明的部分除外。
+各位贡献者保留自己所贡献代码的版权。
+
+
+PCL 与 PCL 社区版（PCL-CE）
+----------------------------------------------------------------------
+
+Copyright 2025 PCL Community
+
+Plain Craft Launcher（PCL）由龙腾猫跃开发。
+Plain Craft Launcher（PCL）：https://github.com/Meloong-Git/PCL
+PCL 社区版（PCL-CE）：https://github.com/PCL-Community/PCL-CE
+
+Pixel World 是第三方软件，与 PCL、PCL-CE 及其作者没有隶属关系，也未获其认可。
+
+Pixel World 的下列部分参考了 PCL-CE 的源代码。文件名以 PCL-CE 在 2026 年
+10 月至 11 月初的版本为准，之后可能已经移动或拆分。
+
+一、参考了 PCL.Core 目录（PCL-CE 以 Apache License 2.0 授权）
+
+  - PCL-CE 配置、账户档案与加密格式的导入和兼容（lib/compat/pcl/）
+    PCL.Core/App/Config.cs、App/ConfigEnums.cs、App/Configuration/、
+    Minecraft/Profile/、Utils/Secret/EncryptHelper.cs
+
+二、参考了「Plain Craft Launcher 2」与 PCL.Launcher.Core 目录
+
+  这两个目录不适用 Apache License 2.0，而是适用目录内 LICENCE 文件的条款
+  （《PCL 分发有限许可》与《PCL 存储库合理使用指南》，后者的转载见
+  PCL-GUIDE.md）。该文件写明：版权所有 © 成都瓜皮龙科技有限公司。
+
+  - 版本隔离的判断规则（lib/core/instance.dart）
+    McInstance.cs
+  - LabyMod 的安装与版本信息合并（lib/core/extra_loaders.dart）
+    LabyMod.cs、LabyModLoader.cs、MergeJsonLabyMod.cs
+  - 启动参数的去重（lib/core/launch.dart）
+    ModLaunch.cs
+  - 启动前对 options.txt 的处理（lib/core/launch.dart）
+    ModLaunch.cs
+  - OptiFine 作为模组安装（lib/core/extra_loaders.dart、
+    lib/core/optifine_compat.dart）
+    InstallLoader.cs、InstallMerge.cs
+  - 百宝箱「清理游戏垃圾」的范围（lib/core/toolbox.dart）
+    PageToolsTest.xaml.cs
+  - Java 的选择优先级（lib/core/java.dart）
+    ModJava.cs
+  - 游戏文件夹的自动发现规则（lib/pages/versions_page.dart）
+    ModFolder.cs
+  - PCL-CE 启动设置与实例设置的导入和兼容（lib/compat/pcl/）
+    ModSetup.cs、PageSetupLaunch.xaml.cs、PageInstanceSetup.xaml.cs
+
+此外，界面布局参考了 PCL-CE。
+
+
+其他第三方内容
+----------------------------------------------------------------------
+
+安卓游戏运行时（android/runtime）单独以 LGPL-3.0 授权，来源见
+android/runtime/NOTICE.md。
+修改版 GLFW（assets/macos/libglfw.3.dylib）以 zlib 许可证授权，见 tool/glfw/。
