@@ -7,7 +7,9 @@ abstract final class AppInfo {
 
   /// 新 UI 使用的品牌名；正式改名时再统一替换 [name]
   static const brandName = 'Pixel World';
-  static const version = '0.3.4';
+
+  /// 正式版本号。比较新旧、请求标识都用它；界面上显示用 [fullVersion]
+  static const version = '0.3.5';
 
   /// 构建信息，由 CI 通过 --dart-define 写入；本地构建为空
   static const commit = String.fromEnvironment('PCLPW_COMMIT');
@@ -17,6 +19,17 @@ abstract final class AppInfo {
 
   /// 这个构建所属的更新通道：stable、preview 或 nightly
   static const channel = String.fromEnvironment('PCLPW_CHANNEL', defaultValue: 'stable');
+
+  /// 测试版的日期（年月日，如 261230，取提交时的北京时间），由 CI 写入；本地构建为空
+  static const buildDate = String.fromEnvironment('PCLPW_BUILD_DATE');
+
+  /// 显示给用户的版本号：测试版为「版本号-日期-提交号」，如 0.3.4-261230-c6fce8c，其他构建就是 [version]
+  static final fullVersion = versionLabel(version, channel: channel, date: buildDate, commit: commit);
+
+  static String versionLabel(String version, {required String channel, required String date, required String commit}) =>
+      channel == 'nightly' && date.isNotEmpty && commit.isNotEmpty
+      ? '$version-$date-${commit.substring(0, commit.length.clamp(0, 7))}'
+      : version;
 
   static const repoApi = 'https://api.github.com/repos/zhuzhi-09/PixelWorld';
 

@@ -107,8 +107,8 @@ class _UpdateDialogState extends State<_UpdateDialog> {
     final theme = Theme.of(context);
     final asset = assetFor(r);
     final date = r.publishedAt?.toLocal().toString().substring(0, 16);
-    final current = AppInfo.commit.isEmpty
-        ? AppInfo.version
+    final current = AppInfo.commit.isEmpty || AppInfo.fullVersion != AppInfo.version
+        ? AppInfo.fullVersion
         : '${AppInfo.version}${context.l10n.commonParenthesized(AppInfo.commit.substring(0, AppInfo.commit.length.clamp(0, 7)))}';
     return AlertDialog(
       title: Text(context.l10n.updateDialogNewVersionAvailable(r.label)),

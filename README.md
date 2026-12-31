@@ -49,7 +49,7 @@ Pixel World 是一个跨平台的 Minecraft 启动器，本项目为轻度使用
 在 [Releases](https://github.com/zhuzhi-09/PixelWorld/releases) 页面或[官网](https://pixelworld.paperzhu.com)下载：
 
 - **正式版**：推送 `v*` 标签时自动构建发布。
-- **Nightly**：`main` 分支每次更新后自动构建，发布为名为 `nightly` 的预发布版本，包含最新改动，可能不稳定。
+- **Nightly**：`main` 分支每次更新后自动构建，发布为名为 `nightly` 的预发布版本，包含最新改动，可能不稳定。版本号为「正式版本号-日期-提交号」，例如 `0.3.4-261230-c6fce8c`。
 
 ## 构建
 

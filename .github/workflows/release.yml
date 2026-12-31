@@ -1,5 +1,5 @@
 # 构建并发布 Windows、安卓与 macOS 版
-# - 推送到 main：更新 nightly 预发布（每次替换为最新构建）
+# - 推送到 main：更新 nightly 预发布（每次替换为最新构建），版本号为「版本号-日期-提交号」，如 0.3.4-261230-c6fce8c
 # - 推送 v* 标签：发布正式版；标签带 "-"（如 v0.3.0-beta）时标为预发布
 # macOS 版没有 Apple 开发者签名与公证（临时签名），用户首次打开时需要在系统设置中允许
 name: Release
@@ -31,8 +31,14 @@ jobs:
   # 需要真实游戏环境的 test/manual/ 没有设置环境变量时会自动跳过
   check:
     runs-on: ubuntu-latest
+    outputs:
+      date: ${{ steps.date.outputs.date }}
     steps:
       - uses: actions/checkout@v5
+      # 测试版版本号里的日期：提交时的北京时间，各平台共用，重新运行也不变
+      - name: Build date
+        id: date
+        run: echo "date=$(TZ=UTC-8 git log -1 --format=%cd --date=format-local:%y%m%d)" >> "$GITHUB_OUTPUT"
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
@@ -49,6 +55,8 @@ jobs:
   windows:
     needs: check
     runs-on: windows-latest
+    env:
+      PCLPW_BUILD_DATE: ${{ needs.check.outputs.date }}
     steps:
       - uses: actions/checkout@v5
       - uses: subosito/flutter-action@v2
@@ -71,6 +79,8 @@ jobs:
   windows-arm64:
     needs: check
     runs-on: windows-11-arm
+    env:
+      PCLPW_BUILD_DATE: ${{ needs.check.outputs.date }}
     steps:
       - uses: actions/checkout@v5
       - name: Flutter
@@ -95,6 +105,8 @@ jobs:
   android:
     needs: check
     runs-on: ubuntu-latest
+    env:
+      PCLPW_BUILD_DATE: ${{ needs.check.outputs.date }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
@@ -124,8 +136,11 @@ jobs:
           PCLPW_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           flutter pub get
-          flutter build apk --release --target-platform android-arm64 --no-tree-shake-icons             --dart-define=PCLPW_COMMIT="$PCLPW_COMMIT" --dart-define=PCLPW_CHANNEL="$PCLPW_CHANNEL" --dart-define=PCLPW_MS_CLIENT_ID="$PCLPW_MS_CLIENT_ID"
           version=$(sed -n 's/^version:[[:space:]]*\([0-9.]*\).*/\1/p' pubspec.yaml)
+          # 系统的应用信息里也显示完整版本号；能否覆盖安装只看 versionCode，不受影响
+          name="$version"
+          if [ "$PCLPW_CHANNEL" = nightly ]; then name="$version-$PCLPW_BUILD_DATE-${PCLPW_COMMIT::7}"; fi
+          flutter build apk --release --build-name="$name" --target-platform android-arm64 --no-tree-shake-icons             --dart-define=PCLPW_COMMIT="$PCLPW_COMMIT" --dart-define=PCLPW_CHANNEL="$PCLPW_CHANNEL" --dart-define=PCLPW_BUILD_DATE="$PCLPW_BUILD_DATE" --dart-define=PCLPW_MS_CLIENT_ID="$PCLPW_MS_CLIENT_ID"
           mkdir -p dist
           cp build/app/outputs/flutter-apk/app-release.apk "dist/PixelWorld-$version-android-arm64.apk"
       - uses: actions/upload-artifact@v4
@@ -136,6 +151,8 @@ jobs:
   macos:
     needs: check
     runs-on: macos-latest
+    env:
+      PCLPW_BUILD_DATE: ${{ needs.check.outputs.date }}
     steps:
       - uses: actions/checkout@v5
       - uses: subosito/flutter-action@v2
@@ -146,7 +163,7 @@ jobs:
       - name: Build
         run: |
           flutter pub get
-          flutter build macos --release --dart-define=PCLPW_COMMIT="$PCLPW_COMMIT" --dart-define=PCLPW_CHANNEL="$PCLPW_CHANNEL" --dart-define=PCLPW_MS_CLIENT_ID="$PCLPW_MS_CLIENT_ID"
+          flutter build macos --release --dart-define=PCLPW_COMMIT="$PCLPW_COMMIT" --dart-define=PCLPW_CHANNEL="$PCLPW_CHANNEL" --dart-define=PCLPW_BUILD_DATE="$PCLPW_BUILD_DATE" --dart-define=PCLPW_MS_CLIENT_ID="$PCLPW_MS_CLIENT_ID"
           version=$(sed -n 's/^version:[[:space:]]*\([0-9.]*\).*/\1/p' pubspec.yaml)
           app="build/macos/Build/Products/Release/Pixel World.app"
           # 没有开发者证书：整个应用重新做一次临时签名，保证各个框架的签名一致
@@ -177,6 +194,7 @@ jobs:
           - { os: ubuntu-24.04-arm, flutter: arm64, deb: arm64, rpm: aarch64, tar: arm64 }
     runs-on: ${{ matrix.os }}
     env:
+      PCLPW_BUILD_DATE: ${{ needs.check.outputs.date }}
       FLUTTER_ARCH: ${{ matrix.flutter }}
       DEB_ARCH: ${{ matrix.deb }}
       RPM_ARCH: ${{ matrix.rpm }}
@@ -204,7 +222,7 @@ jobs:
         run: |
           set -euo pipefail
           flutter pub get
-          flutter build linux --release --dart-define=PCLPW_COMMIT="$PCLPW_COMMIT" --dart-define=PCLPW_CHANNEL="$PCLPW_CHANNEL" --dart-define=PCLPW_MS_CLIENT_ID="$PCLPW_MS_CLIENT_ID"
+          flutter build linux --release --dart-define=PCLPW_COMMIT="$PCLPW_COMMIT" --dart-define=PCLPW_CHANNEL="$PCLPW_CHANNEL" --dart-define=PCLPW_BUILD_DATE="$PCLPW_BUILD_DATE" --dart-define=PCLPW_MS_CLIENT_ID="$PCLPW_MS_CLIENT_ID"
           version=$(sed -n 's/^version:[[:space:]]*\([0-9.]*\).*/\1/p' pubspec.yaml)
           stage="$RUNNER_TEMP/PixelWorld"
           bundle="build/linux/$FLUTTER_ARCH/release/bundle"
@@ -288,11 +306,13 @@ jobs:
             dist/*-linux-*.AppImage
 
   publish:
-    needs: [windows, windows-arm64, android, macos, linux]
+    needs: [check, windows, windows-arm64, android, macos, linux]
     # macOS、Linux 或 ARM64 版构建失败时仍然发布 Windows 与安卓版
     # 只有 main 与版本标签会发布；在其他分支手动运行时只构建，用来验证工作流
     if: ${{ !cancelled() && (github.ref == 'refs/heads/main' || github.ref_type == 'tag') && needs.windows.result == 'success' && needs.android.result == 'success' }}
     runs-on: ubuntu-latest
+    env:
+      PCLPW_BUILD_DATE: ${{ needs.check.outputs.date }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v5
@@ -338,8 +358,9 @@ jobs:
             gh release delete "$tag" --yes 2>/dev/null || true
             gh release create "$tag" "${flags[@]}" dist/*
           else
-            # 文件名标明 nightly 与提交号，避免和正式版混淆
-            for f in dist/PixelWorld-"$version"-*; do mv "$f" "${f/PixelWorld-$version-/PixelWorld-nightly-$sha-}"; done
+            # 文件名用完整的测试版版本号，避免和正式版混淆
+            full="$version-$PCLPW_BUILD_DATE-$sha"
+            for f in dist/PixelWorld-"$version"-*; do mv "$f" "${f/PixelWorld-$version-/PixelWorld-$full-}"; done
             # 更新日志：和上一次 nightly 比较；没有可比的对象时显示本次提交的说明
             prev=$(gh release view nightly --json targetCommitish --jq .targetCommitish 2>/dev/null || true)
             changes=""
@@ -353,7 +374,7 @@ jobs:
             notes=$(printf '自动构建的测试版，来自 main 分支的 %s，可能不稳定。\n\n## 更新日志\n\n%s\n\n%s\n\n%s\n' "$GITHUB_SHA" "$changes" "$downloads" "$about")
             gh release delete nightly --yes --cleanup-tag 2>/dev/null || true
             gh release create nightly --prerelease --target "$GITHUB_SHA" \
-              --title "Pixel World Nightly ($sha)" --notes "$notes" dist/*
+              --title "Pixel World Nightly $full" --notes "$notes" dist/*
           fi
       # 更新启动器的更新接口：官网（site 分支）的 docs/api/v1/update.json。
       # 公告 notices.json 在 site 分支上手动维护，这里不改动。
@@ -365,35 +386,50 @@ jobs:
           UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
         run: |
           set -euo pipefail
-          gh api "repos/$GITHUB_REPOSITORY/releases?per_page=30" > "$RUNNER_TEMP/releases.json"
-          python3 tool/update_api.py "$RUNNER_TEMP/releases.json" > "$RUNNER_TEMP/update.json"
           if [ -z "$UPDATE_SIGNING_KEY" ]; then
             echo "::error::没有配置 UPDATE_SIGNING_KEY，无法给更新信息签名"
             exit 1
           fi
           key="$RUNNER_TEMP/update-signing.pem"
+          trap 'rm -f "$key"' EXIT
           (umask 077; printf '%s\n' "$UPDATE_SIGNING_KEY" > "$key")
-          openssl pkeyutl -sign -inkey "$key" -rawin -in "$RUNNER_TEMP/update.json" | base64 -w0 > "$RUNNER_TEMP/update.json.sig"
           # 用启动器内置的公钥核对一遍，密钥配错时在这里就失败，而不是让启动器读不到更新信息
           want=$(sed -n "s/.*updateSigningKey = '\([^']*\)'.*/\1/p" lib/app_info.dart)
           have=$(openssl pkey -in "$key" -pubout -outform DER | tail -c 32 | base64 -w0)
-          rm -f "$key"
           if [ "$want" != "$have" ]; then
             echo "::error::UPDATE_SIGNING_KEY 与 lib/app_info.dart 里的 updateSigningKey 不是一对"
             exit 1
           fi
-          git fetch --depth=1 origin site
-          git worktree add "$RUNNER_TEMP/site" FETCH_HEAD
-          cd "$RUNNER_TEMP/site"
-          mkdir -p docs/api/v1
-          cp "$RUNNER_TEMP/update.json" "$RUNNER_TEMP/update.json.sig" docs/api/v1/
-          git add docs/api/v1/update.json docs/api/v1/update.json.sig
-          if git diff --cached --quiet; then exit 0; fi
-          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-            commit -m "更新接口：${GITHUB_REF_NAME} ${GITHUB_SHA::7}"
-          git push origin HEAD:site
-          # 用 GITHUB_TOKEN 推送不一定触发 Pages 构建，主动请求一次
-          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" >/dev/null || true
+          site="$RUNNER_TEMP/site"
+          api="$site/docs/api/v1"
+          # nightly 和正式版可能同时发布：先取 site 分支再读发布列表，
+          # 期间另一边更新了 site 时推送会被拒绝，重新生成后再推，不会用旧的列表盖掉新的
+          for attempt in 1 2 3 4 5; do
+            git fetch --depth=1 origin site
+            tip=$(git rev-parse FETCH_HEAD)
+            if [ -d "$site" ]; then
+              git -C "$site" reset -q --hard "$tip"
+            else
+              git worktree add --detach "$site" "$tip"
+            fi
+            gh api "repos/$GITHUB_REPOSITORY/releases?per_page=30" > "$RUNNER_TEMP/releases.json"
+            mkdir -p "$api"
+            python3 tool/update_api.py "$RUNNER_TEMP/releases.json" > "$api/update.json"
+            openssl pkeyutl -sign -inkey "$key" -rawin -in "$api/update.json" | base64 -w0 > "$api/update.json.sig"
+            git -C "$site" add docs/api/v1/update.json docs/api/v1/update.json.sig
+            if git -C "$site" diff --cached --quiet; then exit 0; fi
+            git -C "$site" -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -m "更新接口：${GITHUB_REF_NAME} ${GITHUB_SHA::7}"
+            if git -C "$site" push origin HEAD:site; then
+              # 用 GITHUB_TOKEN 推送不一定触发 Pages 构建，主动请求一次
+              gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" >/dev/null || true
+              exit 0
+            fi
+            echo "第 $attempt 次推送没有成功，重新生成更新接口"
+            sleep $((attempt * 2))
+          done
+          echo "::error::更新接口推送失败"
+          exit 1
       # 保留本次最新 Nightly Run 的全部平台构建产物。
       # Release 附件保存在 Releases API 下，此处只删除 Actions artifacts。
       - name: Remove older Actions artifacts

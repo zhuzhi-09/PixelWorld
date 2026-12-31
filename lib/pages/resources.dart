@@ -192,6 +192,7 @@ class _ResourceBrowserState extends State<ResourceBrowser> {
               PopupMenuButton<String>(
                 tooltip: context.l10n.resourcesSort,
                 initialValue: _sort,
+                borderRadius: BorderRadius.circular(10),
                 onSelected: (v) {
                   _sort = v;
                   _search();
@@ -236,7 +237,10 @@ class _ResourceBrowserState extends State<ResourceBrowser> {
                 const SizedBox(width: 8),
                 FilledButton.tonalIcon(
                   onPressed: _installingPack ? null : _installFromFile,
-                  style: FilledButton.styleFrom(minimumSize: const Size(0, 40)),
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(0, 40),
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                  ),
                   icon: _installingPack
                       ? const SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2))
                       : const Icon(Icons.add, size: 18),

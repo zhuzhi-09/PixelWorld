@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:pcl_pw/app_info.dart';
 import 'package:pcl_pw/core/updater.dart';
 
 Release rel(String tag, {bool pre = false, String commit = 'main', List<String> files = const []}) => Release.fromJson({
@@ -55,6 +56,40 @@ void main() {
     expect(isNewer(nightly, currentCommit: '1234567'), isTrue);
     // 本地构建没有提交号
     expect(isNewer(nightly, currentCommit: ''), isTrue);
+  });
+
+  test('测试版版本号：版本号-日期-提交号', () {
+    String full(String channel, String date, String commit) =>
+        AppInfo.versionLabel('0.3.4', channel: channel, date: date, commit: commit);
+    expect(full('nightly', '261230', 'c6fce8ced2a7'), '0.3.4-261230-c6fce8c');
+    // 正式版、预览版和本地构建不带后缀
+    expect(full('stable', '261230', 'c6fce8ced2a7'), '0.3.4');
+    expect(full('preview', '261230', 'c6fce8ced2a7'), '0.3.4');
+    expect(full('nightly', '', ''), '0.3.4');
+  });
+
+  test('nightly 显示发布标题里的完整版本号，旧标题显示提交号', () {
+    Release nightly(String name) =>
+        Release.fromJson({'tag_name': 'nightly', 'name': name, 'target_commitish': 'c6fce8ced2a784822a94'});
+    expect(nightly('Pixel World Nightly 0.3.4-261230-c6fce8c').label, '0.3.4-261230-c6fce8c');
+    expect(nightly('Pixel World Nightly (c6fce8c)').label, 'Nightly c6fce8c');
+    expect(rel('v0.3.4').label, 'v0.3.4');
+  });
+
+  test('测试版文件名能选到对应平台的安装包', () {
+    final r = rel(
+      'nightly',
+      files: [
+        'PixelWorld-0.3.4-261230-c6fce8c-android-arm64.apk',
+        'PixelWorld-0.3.4-261230-c6fce8c-macos.dmg',
+        'PixelWorld-0.3.4-261230-c6fce8c-windows-x64-setup.exe',
+      ],
+    );
+    expect(assetFor(r, android: true, windows: false)?.name, endsWith('c6fce8c-android-arm64.apk'));
+    expect(
+      assetFor(r, android: false, windows: true, installed: true, arch: 'x64')?.name,
+      endsWith('c6fce8c-windows-x64-setup.exe'),
+    );
   });
 
   test('Windows 按程序架构选择安装包', () {

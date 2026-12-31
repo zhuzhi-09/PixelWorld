@@ -214,7 +214,7 @@ class _InstallerPageState extends State<_InstallerPage> {
           ),
           const SizedBox(height: 4),
           Text(
-            context.l10n.installerAppVersionInstalledCurrentUser(AppInfo.version),
+            context.l10n.installerAppVersionInstalledCurrentUser(AppInfo.fullVersion),
             style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
           ),
           const SizedBox(height: 20),
