@@ -11,6 +11,7 @@ import 'app_state.dart';
 import 'core/hud_bridge.dart';
 import 'core/i18n/strings.dart';
 import 'core/instance_files.dart';
+import 'core/mod_names.dart';
 import 'pages/file_manager_page.dart';
 import 'installer/installer_app.dart';
 import 'installer/installer_core.dart';
@@ -33,7 +34,9 @@ Future<void> main(List<String> args) async {
     stderr.writeln('PCLPW FLUTTER ERROR: ${details.exceptionAsString()}\n${details.stack}');
     FlutterError.presentError(details);
   };
+  final modNames = ModNames.load();
   final state = await AppState.create();
+  await modNames;
   // 安卓：游戏进程通过本机回环端口向启动器里的 AI 提问
   if (Platform.isAndroid) unawaited(HudBridge.start(state.config, state.chats));
   if (isDesktop) {

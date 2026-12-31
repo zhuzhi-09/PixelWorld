@@ -7,6 +7,7 @@ import '../app_scope.dart';
 import '../app_state.dart' show AppState;
 import '../core/instance.dart';
 import '../core/instance_files.dart';
+import '../core/mod_names.dart';
 import '../core/modrinth.dart';
 import '../core/task.dart';
 import '../widgets/format.dart';
@@ -302,6 +303,14 @@ class _ResourceBrowserState extends State<ResourceBrowser> {
   }
 }
 
+/// 界面语言是中文时，对照表里有的模组显示「中文名 (原名)」；其他情况显示原名
+String resourceTitle(BuildContext context, ResourceHit hit) {
+  final locale = Localizations.localeOf(context);
+  if (locale.languageCode != 'zh') return hit.title;
+  final name = ModNames.current.nameOf(hit.id, traditional: locale.scriptCode == 'Hant');
+  return name == null || name == hit.title ? hit.title : '$name (${hit.title})';
+}
+
 class ResourceIcon extends StatelessWidget {
   const ResourceIcon({super.key, required this.url, this.size = 56});
 
@@ -366,7 +375,7 @@ class ResourceCard extends StatelessWidget {
                       Text.rich(
                         TextSpan(
                           children: [
-                            TextSpan(text: hit.title, style: theme.textTheme.titleMedium),
+                            TextSpan(text: resourceTitle(context, hit), style: theme.textTheme.titleMedium),
                             if (hit.author.isNotEmpty)
                               TextSpan(
                                 text: '  by ${hit.author}',
@@ -607,7 +616,7 @@ class _ResourceDetailState extends State<ResourceDetail> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(hit.title, style: theme.textTheme.titleLarge),
+                      Text(resourceTitle(context, hit), style: theme.textTheme.titleLarge),
                       Text(
                         context.l10n.resourcesDownloads2(
                           project?.hit.author ?? hit.author,
