@@ -13,43 +13,44 @@ Pixel World 是一个跨平台的 Minecraft 启动器，本项目为轻度使用
 
 | 平台 | 状态 |
 |---|---|
-| Windows | 可用 |
+| Windows | 可用（x64；ARM64 为测试版，骁龙等 ARM 处理器的电脑原生运行） |
 | Android | 可用（需要 Android 8.0 及以上、64 位 ARM），游戏运行时见 [android/runtime](android/runtime/NOTICE.md) |
 | macOS | 可用（macOS 12 及以上，Apple 芯片与 Intel 通用，Apple 芯片上 1.12.2 到最新版本均已实测）；没有经过 Apple 公证 |
-| Linux | 测试中（Nightly 提供 x64 tar.gz、deb、rpm、AppImage 与 Arch 包，需要 Ubuntu 24.04 及以上） |
+| Linux | 测试中，只在 Nightly 里提供（x86_64 与 ARM64 的 deb、rpm、Arch 包、AppImage 与 tar.gz，需要 Ubuntu 24.04 及以上，或 glibc 2.39 及以上的发行版） |
 
 ### 已支持
 
 - **版本**：下载与安装原版（正式版、快照、远古版、愚人节版本）；版本选择、改名、复制、删除；版本隔离（与 PCL-CE 规则相同）；每个版本单独的 Java、内存、参数等设置。
-- **模组加载器**：Forge、NeoForge、Fabric、Quilt、Legacy Fabric、LiteLoader、Cleanroom、OptiFine（独立安装，或作为模组与加载器一起安装）、LabyMod。安卓上暂时不能安装需要运行安装器的 Forge、NeoForge、Cleanroom 与 OptiFine，见「下一步」。
-- **资源**：从 Modrinth 搜索并安装模组、整合包（.mrpack）、光影包、资源包、数据包，自动安装必需的前置模组；模组启用与禁用；存档、截图等文件管理。
+- **模组加载器**：Forge、NeoForge、Fabric、Quilt、Legacy Fabric、LiteLoader、Cleanroom、OptiFine（独立安装，或作为模组与加载器一起安装）、LabyMod。需要运行安装器的 Forge、NeoForge、Cleanroom 与 OptiFine 在安卓上也能直接安装。
+- **资源**：从 Modrinth 搜索并安装模组、整合包（.mrpack）、光影包、资源包、数据包，自动安装必需的前置模组；常用模组可以用中文名搜索，中文界面同时显示中文名和原名，没收录的可以跳转到 MC 百科搜索（0.3.6 起，Nightly 已包含）；模组启用与禁用；存档、截图等文件管理。
 - **下载**：官方源与 BMCLAPI 镜像，失败自动回退；多线程下载；SHA-1 校验；结尾的慢连接自动换节点。
 - **账户**：微软正版登录（官方设备代码流程，安卓上切到浏览器授权后被系统杀掉也能接着完成）；为了正版验证，需要先登录一次拥有 Minecraft 的微软账户，之后才能使用离线账户和外置登录（authlib-injector）。账户在 Windows 上用 DPAPI 加密保存，不经过任何作者自建的服务器。
 - **Java**：自动查找本机 Java，缺少时按版本需要自动下载。
 - **隐私与更新**：没有统计和崩溃上报；检查更新时只接受带发布签名的更新信息。隐私说明见[官网](https://pixelworld.paperzhu.com/docs/privacy.html)。
-- **启动与排错**：启动游戏、游戏日志、崩溃分析；可选的 AI 排障助手（自填接口），可以查看日志、搜索并安装模组、修改配置文件、备份与恢复，每次修改都需要你确认。
+- **启动与排错**：启动游戏、游戏日志、崩溃分析；可选的 AI 排障助手（自填接口），可以查看日志、搜索并安装模组、修改配置文件、备份与恢复，修改前会先问你（可以选择在本次对话中允许同类操作）。
+- **AI 助手的扩展**：联网搜索；AI 自己的工作区；接入外部 MCP 服务；安卓上可以在游戏里直接提问。不需要的话可以在「设置 → 其他」里关闭全部 AI 功能（0.3.6 起，Nightly 已包含）。
 - **工具**：电脑和手机在同一 Wi-Fi 下互传存档、模组和配置；皮肤与头像；服务器查询。
-- **个性化**：背景图片（面板变毛玻璃，主题色从图里自动取）；首页「标准 / 上下 / 极简」三种布局。
+- **个性化**：背景图片（面板变毛玻璃，主题色从图里自动取）；首页「标准 / 上下 / 极简」三种布局；界面支持简体中文、繁体中文和英文。
 - **从 PCL-CE 迁移**：导入全局设置、游戏文件夹与账户；直接使用 PCL-CE 的版本文件夹与版本设置。
-- **安卓**：内置游戏运行时，支持 1.7 及以上的 Java 版（到 26.x）；渲染器可选 MobileGlues、Zink（Adreno 上使用 Turnip）、系统 GLES；触屏操作按键与摇杆，也可以一键装 TouchController 模组。
+- **安卓**：内置游戏运行时，支持 1.7 及以上的 Java 版（到 26.x）；渲染器可选 Krypton Wrapper（大多数版本的默认选择）、MobileGlues、Zink（Adreno 上使用 Turnip）、系统 GLES；触屏操作按键与摇杆，也可以一键装 TouchController 模组。
 
 ### 下一步
 
-- 安卓上运行 jar：在手机上运行 Forge、NeoForge、Cleanroom、OptiFine 的安装器，也可以运行自选的 jar 文件。
+- 安卓上运行自选的 jar 文件。
 - 安卓与 macOS 上用系统密钥库（Android Keystore、钥匙串）加密账户与 API Key。
 
 ### 计划支持
 
 - Linux 正式版与更多发行版验证。
 - CurseForge 整合包安装。
-- 安卓：手柄、自定义按键布局，更多渲染器选项。
+- 安卓：手柄、自定义按键布局。
 
 ## 下载
 
 在 [Releases](https://github.com/zhuzhi-09/PixelWorld/releases) 页面或[官网](https://pixelworld.paperzhu.com)下载：
 
 - **正式版**：推送 `v*` 标签时自动构建发布。
-- **Nightly**：`main` 分支每次更新后自动构建，发布为名为 `nightly` 的预发布版本，包含最新改动，可能不稳定。版本号为「正式版本号-日期-提交号」，例如 `0.3.4-261230-c6fce8c`。
+- **Nightly**：`main` 分支每次更新后自动构建，发布为名为 `nightly` 的预发布版本，包含最新改动，可能不稳定。版本号为「正式版本号-日期-提交号」，例如 `0.3.5-270101-b59213a`。
 
 ## 构建
 
@@ -62,6 +63,8 @@ flutter build windows --release --no-tree-shake-icons
 ```
 
 发布构建需要加 `--no-tree-shake-icons`：当前 Flutter 版本裁剪图标字体时会漏掉部分图标。
+
+自己构建的版本没有内置微软登录用的 Client ID：构建时加上 `--dart-define=PCLPW_MS_CLIENT_ID=<你的 Azure 应用 Client ID>`，或者在「设置 → 其他」里填写，否则不能登录微软账户。
 
 打包 Windows 安装程序与便携版（输出到 `dist/`）：
 
