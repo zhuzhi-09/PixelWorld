@@ -34,6 +34,9 @@ class _ResourceBrowserState extends State<ResourceBrowser> {
   final _query = TextEditingController();
   String _sort = 'relevance';
 
+  /// 当前结果对应的搜索词（输入框里的可能还没搜）
+  String _searched = '';
+
   /// 只显示适配当前版本的资源
   bool _fitCurrent = true;
   final _hits = <ResourceHit>[];
@@ -60,11 +63,13 @@ class _ResourceBrowserState extends State<ResourceBrowser> {
   InstanceInfo? _fitTarget(AppState state) =>
       widget.target != null ? state.instance(widget.target!) : state.selectedVersion;
 
-  Future<void> _search({bool more = false}) async {
+  /// [more] 接着翻页，[retry] 失败后重试：两者都沿用上次搜索的词，不用输入框里还没搜索的内容
+  Future<void> _search({bool more = false, bool retry = false}) async {
     final state = AppScope.read(context);
     final current = _fitTarget(state);
     final gen = ++_generation;
     setState(() {
+      if (!more && !retry) _searched = _query.text.trim();
       _loading = true;
       _error = null;
       if (!more) _hits.clear();
@@ -74,7 +79,7 @@ class _ResourceBrowserState extends State<ResourceBrowser> {
       final fit = (_fitCurrent || widget.target != null) && current != null && widget.type != ResourceType.modpack;
       final r = await Modrinth.search(
         type: widget.type,
-        query: _query.text.trim(),
+        query: _searched,
         sort: _sort,
         offset: more ? _hits.length : 0,
         gameVersion: fit ? current.gameVersion : null,
@@ -90,6 +95,17 @@ class _ResourceBrowserState extends State<ResourceBrowser> {
     } finally {
       if (gen == _generation && mounted) setState(() => _loading = false);
     }
+  }
+
+  Future<void> _openMcmod() async {
+    final url = mcmodSearchUrl(_searched);
+    var ok = false;
+    try {
+      ok = await launchUrl(url, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      // 没有能打开网页的程序
+    }
+    if (!ok && mounted) toast(context, context.l10n.fileViewerCantOpen(url));
   }
 
   Future<void> _installFromFile() async {
@@ -252,6 +268,18 @@ class _ResourceBrowserState extends State<ResourceBrowser> {
           ),
         ),
         const SizedBox(height: 6),
+        if (Localizations.localeOf(context).languageCode == 'zh' && suggestMcmod(widget.type, _searched))
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OnBackground(
+              builder: (context, fg, _) => TextButton.icon(
+                onPressed: _openMcmod,
+                style: TextButton.styleFrom(foregroundColor: fg),
+                icon: const Icon(Icons.open_in_new, size: 18),
+                label: Text(context.l10n.resourcesSearchMcmod(_searched), maxLines: 1, overflow: TextOverflow.ellipsis),
+              ),
+            ),
+          ),
         Expanded(
           child: _error != null && _hits.isEmpty
               ? Center(
@@ -262,7 +290,10 @@ class _ResourceBrowserState extends State<ResourceBrowser> {
                         builder: (context, fg, _) => Text(_error!, style: TextStyle(color: fg)),
                       ),
                       const SizedBox(height: 12),
-                      FilledButton.tonal(onPressed: _search, child: Text(context.l10n.deviceLoginDialogRetry)),
+                      FilledButton.tonal(
+                        onPressed: () => _search(retry: true),
+                        child: Text(context.l10n.deviceLoginDialogRetry),
+                      ),
                     ],
                   ),
                 )
@@ -302,6 +333,19 @@ class _ResourceBrowserState extends State<ResourceBrowser> {
     );
   }
 }
+
+/// Modrinth 只认英文名：用中文搜模组又没命中对照表时，结果多半是空的或不相关，提示去 MC 百科查。
+/// 对照表只有模组；整合包用中文搜时总是提示
+bool suggestMcmod(ResourceType type, String query) =>
+    ModNames.hasChinese(query) &&
+    switch (type) {
+      ResourceType.mod => ModNames.current.match(query).isEmpty,
+      ResourceType.modpack => true,
+      _ => false,
+    };
+
+/// MC 百科的搜索页，只用浏览器打开，启动器不读取它的内容
+Uri mcmodSearchUrl(String query) => Uri.https('search.mcmod.cn', '/s', {'key': query});
 
 /// 界面语言是中文时，对照表里有的模组显示「中文名 (原名)」；其他情况显示原名
 String resourceTitle(BuildContext context, ResourceHit hit) {

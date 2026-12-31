@@ -742,6 +742,7 @@
   "resourcesSort2": "排序 {sort}",
   "resourcesInstallFromFile": "從檔案安裝",
   "resourcesNoResults": "沒有找到結果",
+  "resourcesSearchMcmod": "在 MC 百科搜尋「{query}」",
   "resourcesLoadMore": "載入更多",
   "resourcesRemoveFromFavorites": "取消收藏",
   "resourcesNoInstancesInstalledYet": "還沒有安裝任何實例",

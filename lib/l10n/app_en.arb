@@ -742,6 +742,7 @@
   "resourcesSort2": "Sort: {sort}",
   "resourcesInstallFromFile": "Install from file",
   "resourcesNoResults": "No results",
+  "resourcesSearchMcmod": "Search MC百科 (mcmod.cn) for “{query}”",
   "resourcesLoadMore": "Load more",
   "resourcesRemoveFromFavorites": "Remove from favorites",
   "resourcesNoInstancesInstalledYet": "No instances installed yet",
