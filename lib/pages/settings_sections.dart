@@ -325,11 +325,11 @@ class LaunchSection extends StatelessWidget {
               _SwitchRow(
                 icon: Icons.dashboard_outlined,
                 title: l.gameHud,
-                subtitle: l.gameHudHint,
+                subtitle: state.ai.enabled ? l.gameHudHint : l.gameHudHintNoAi,
                 value: cfg.gameHud,
                 onChanged: (v) => set({'gameHud': v}),
               ),
-            if (Platform.isAndroid && cfg.gameHud)
+            if (Platform.isAndroid && cfg.gameHud && state.ai.enabled)
               _SwitchRow(
                 icon: Icons.auto_awesome_outlined,
                 title: l.gameHudAi,
@@ -337,7 +337,7 @@ class LaunchSection extends StatelessWidget {
                 value: cfg.gameHudAi,
                 onChanged: (v) => set({'gameHudAi': v}),
               ),
-            if (Platform.isAndroid && cfg.gameHud && cfg.gameHudAi)
+            if (Platform.isAndroid && cfg.gameHud && state.ai.hudAiEnabled)
               _SwitchRow(
                 icon: Icons.article_outlined,
                 title: l.gameHudAiLog,
@@ -673,6 +673,18 @@ class MiscSection extends StatelessWidget {
               value: state.language.current,
               options: {for (final lang in AppLanguage.values) lang: lang.label(l)},
               onChanged: (v) => ChangeLanguageCommand(state.language, v).execute(),
+            ),
+          ],
+        ),
+        SettingsGroup(
+          title: 'AI',
+          children: [
+            _SwitchRow(
+              icon: Icons.auto_awesome_outlined,
+              title: l.settingsDisableAi,
+              subtitle: l.settingsDisableAiHint,
+              value: state.ai.disabled,
+              onChanged: state.ai.setDisabled,
             ),
           ],
         ),

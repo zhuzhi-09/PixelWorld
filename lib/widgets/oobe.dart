@@ -361,8 +361,10 @@ class _OobePageState extends State<OobePage> {
                 feat(Icons.layers_outlined, context.l10n.oobeInstallManage, context.l10n.oobeVanillaEveryModLoader),
                 const SizedBox(width: 10),
                 feat(Icons.travel_explore, context.l10n.oobeModsResources, context.l10n.oobeFindModsModpacksResource),
-                const SizedBox(width: 10),
-                feat(Icons.forum_outlined, context.l10n.oobeAITroubleshooting, context.l10n.oobeGameCrashedLetAI),
+                if (AppScope.of(context).ai.enabled) ...[
+                  const SizedBox(width: 10),
+                  feat(Icons.forum_outlined, context.l10n.oobeAITroubleshooting, context.l10n.oobeGameCrashedLetAI),
+                ],
               ],
             ),
           ),

@@ -88,6 +88,8 @@ class LauncherConfig extends ChangeNotifier {
     'homeNews': true,
     // 界面缩放：0 为自动（按屏幕尺寸计算），否则为比例，例如 0.9
     'uiScale': 0.0,
+    // 总开关：关闭全部 AI 功能并隐藏所有入口（保留已有 AI 配置，再次打开时恢复）
+    aiDisabledKey: false,
     // AI 排障：接口格式、地址与模型（API Key 加密保存在 ai.dat）；发送前是否让用户确认内容
     'aiProvider': 'openai',
     'aiBaseUrl': '',
@@ -146,6 +148,7 @@ class LauncherConfig extends ChangeNotifier {
   };
 
   static const languageKey = 'language';
+  static const aiDisabledKey = 'aiDisabled';
 
   /// 默认主题色（品牌蓝）。只影响新用户：设置是整份保存的，老用户配置里已有的颜色（包括以前默认的绿色）保持不变
   static const defaultThemeColor = 0xFF1370F3;
@@ -280,6 +283,7 @@ class LauncherConfig extends ChangeNotifier {
     return hasImage && _data['bgHomeWallpaper'] != false ? 'split' : 'standard';
   }
 
+  bool get aiDisabled => _data[aiDisabledKey] as bool? ?? false;
   String get aiProvider => _get('aiProvider');
   String get aiBaseUrl => _get('aiBaseUrl');
   String get aiModel => _get('aiModel');

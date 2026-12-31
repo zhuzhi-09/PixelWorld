@@ -1723,5 +1723,12 @@
   "touchTipInstalled": "Installed TouchController in {instance}; it takes effect next launch",
   "touchTipBodyLaunch": "TouchController is a third-party mod that brings Bedrock-style touch controls to Java Edition, with a layout you can customize. It is still early in development, so expect some rough edges.\n\nOnce it is in \"{instance}\", it takes over in-game touch from this launch and the launcher hides its own on-screen buttons. To switch back, disable it in the mod list.",
   "touchTipLaunchAnyway": "Launch without it",
-  "touchTipInstallAndLaunch": "Install and launch"
+  "touchTipInstallAndLaunch": "Install and launch",
+  "settingsDisableAi": "Disable all AI features",
+  "settingsDisableAiHint": "Disables all AI features and hides their entry points across the launcher; existing settings and chat history are kept",
+  "aiFeatureDisabled": "AI features are disabled in Settings",
+  "gameHudHintNoAi": "Shows a draggable bubble over the game; tap it for basic info",
+  "diagnoseNoKnownProblemMatchedNoAi": "No known problem matched; you can check the log or error analysis.",
+  "diagnoseUseLogExcerptBelow": "Read the log excerpt below to inspect it yourself",
+  "toolsLauncherFirstMatchesCommonNoAi": "The launcher matches common problems with local rules. A prompt appears automatically when the game crashes."
 }

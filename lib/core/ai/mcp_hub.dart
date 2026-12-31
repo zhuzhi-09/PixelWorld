@@ -126,6 +126,9 @@ class ExternalMcpServer extends McpServer {
   String? _error;
   Future<McpClient>? _connecting;
 
+  /// 每次主动关闭时加一：关闭前开始的连接和调用据此作废，不会再连上或重试
+  int _epoch = 0;
+
   @override
   String get id => config.id;
   @override
@@ -139,16 +142,21 @@ class ExternalMcpServer extends McpServer {
   int? get toolCount => _tools?.length;
 
   Future<McpClient> _connect() => _connecting ??= () async {
+    final epoch = _epoch;
     try {
       final c = await McpClient.connect(await _open(config));
+      if (epoch != _epoch) {
+        await c.close().catchError((_) {});
+        throw McpError(tr.instanceOff);
+      }
       _client = c;
       _error = null;
       return c;
     } catch (e) {
-      _error = '$e';
+      if (epoch == _epoch) _error = '$e';
       rethrow;
     } finally {
-      _connecting = null;
+      if (epoch == _epoch) _connecting = null;
     }
   }();
 
@@ -200,8 +208,9 @@ class ExternalMcpServer extends McpServer {
     }
   }
 
-  /// 调用工具；连接断开（例如服务重启）时重连一次
+  /// 调用工具；连接断开（例如服务重启）时重连一次，主动关闭的不重连
   Future<String> _call(String tool, Map<String, dynamic> args) async {
+    final epoch = _epoch;
     try {
       return await (await _ensure()).callTool(tool, args);
     } on McpError catch (e) {
@@ -209,8 +218,9 @@ class ExternalMcpServer extends McpServer {
           e.message.contains(tr.mcpHubExited) ||
           e.message.contains(tr.mcpHubUnreachable) ||
           e.message.contains('HTTP 404');
-      if (!broken) rethrow;
+      if (!broken || epoch != _epoch) rethrow;
       await _drop();
+      if (epoch != _epoch) rethrow;
       return (await _ensure()).callTool(tool, args);
     }
   }
@@ -231,7 +241,11 @@ class ExternalMcpServer extends McpServer {
   }
 
   @override
-  Future<void> close() => _drop();
+  Future<void> close() {
+    _epoch++;
+    _connecting = null;
+    return _drop();
+  }
 }
 
 /// 按配置打开连接：http 直接连接；jar 在桌面上用 Java 启动进程
@@ -326,13 +340,15 @@ class McpHub {
   }
 
   /// 正在使用的服务
-  List<McpServer> get active => [
-    game,
-    if (state.config.aiWorkspace) workspace,
-    if (state.config.aiWeb) web,
-    for (final s in externals)
-      if (s.config.enabled) s,
-  ];
+  List<McpServer> get active => !state.ai.enabled
+      ? const []
+      : [
+          game,
+          if (state.config.aiWorkspace) workspace,
+          if (state.config.aiWeb) web,
+          for (final s in externals)
+            if (s.config.enabled) s,
+        ];
 
   McpPolicy policyOf(String serverId) => McpPolicy.parse(state.config.aiMcpPolicy[serverId]);
 
@@ -347,6 +363,7 @@ class McpHub {
 
   /// 连接所有打开的外部服务并列出工具，用于在设置里显示状态
   Future<void> probe() async {
+    if (!state.ai.enabled) return;
     await Future.wait([
       for (final s in externals)
         if (s.config.enabled) _toolsOf(s),
@@ -356,6 +373,7 @@ class McpHub {
 
   /// 列出所有可用工具（外部服务连不上时跳过，原因见 [McpServer.error]）
   Future<List<AiTool>> specs() async {
+    if (!state.ai.enabled) return const [];
     final lists = await Future.wait([for (final s in active) _toolsOf(s)]);
     statusVersion.value++;
     _cache.clear();
@@ -392,6 +410,7 @@ class McpHub {
     void Function(HubTool tool, ToolPlan plan)? onPlan,
     void Function()? onRun,
   }) async {
+    if (!state.ai.enabled) return HubOutcome('error', tr.aiFeatureDisabled);
     final tool = _cache[name] ?? find(name);
     if (tool == null || !active.contains(tool.server)) {
       return HubOutcome('error', '没有名为 $name 的工具（可能所属的服务已经关闭）');
@@ -400,7 +419,11 @@ class McpHub {
       tool,
       args,
       policy: policyOf(tool.server.id),
-      approve: approve,
+      // 准备或等待确认期间可能关闭了 AI，执行前再看一次
+      approve: (tool, plan) async {
+        final ok = await approve(tool, plan);
+        return state.ai.enabled ? ok : false;
+      },
       onPlan: onPlan,
       onRun: onRun,
       log: (title, out) => unawaited(logAiOperation(title, out)),
@@ -408,9 +431,11 @@ class McpHub {
   }
 
   Future<void> closeAll() async {
+    _cache.clear();
     for (final s in _external.values) {
       await s.close();
     }
+    statusVersion.value++;
   }
 }
 

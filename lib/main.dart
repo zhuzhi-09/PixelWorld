@@ -8,7 +8,6 @@ import 'package:window_manager/window_manager.dart';
 import 'app_info.dart';
 import 'app_scope.dart';
 import 'app_state.dart';
-import 'core/hud_bridge.dart';
 import 'core/i18n/strings.dart';
 import 'core/instance_files.dart';
 import 'core/mod_names.dart';
@@ -37,8 +36,8 @@ Future<void> main(List<String> args) async {
   final modNames = ModNames.load();
   final state = await AppState.create();
   await modNames;
-  // 安卓：游戏进程通过本机回环端口向启动器里的 AI 提问
-  if (Platform.isAndroid) unawaited(HudBridge.start(state.config, state.chats));
+  // 按 AI 开关同步后台服务（安卓：游戏内 AI 桥）
+  state.ai.syncServices();
   if (isDesktop) {
     final window = WindowManager.instance.getCurrent()!;
     window.title = AppInfo.name;

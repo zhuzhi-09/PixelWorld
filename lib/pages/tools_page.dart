@@ -373,7 +373,9 @@ class _Diagnose extends StatelessWidget {
         ],
       ),
       Text(
-        context.l10n.toolsLauncherFirstMatchesCommon,
+        AppScope.of(context).ai.enabled
+            ? context.l10n.toolsLauncherFirstMatchesCommon
+            : context.l10n.toolsLauncherFirstMatchesCommonNoAi,
         style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
       ),
     ]);

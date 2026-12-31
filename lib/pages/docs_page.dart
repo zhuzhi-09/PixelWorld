@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../app_scope.dart';
 import '../core/docs.dart';
 import '../l10n/l10n.dart';
 
@@ -14,22 +15,27 @@ class DocsPage extends StatefulWidget {
 }
 
 class _DocsPageState extends State<DocsPage> {
-  int _index = 0;
-  late Future<String> _future = loadDocMarkdown(docPages[_index].id);
+  String _pageId = docPages.first.id;
+  late Future<String> _future = loadDocMarkdown(_pageId);
 
-  void _select(int index) {
-    if (index == _index) return;
+  List<({String id, String title})> _pages(bool aiEnabled) => [
+    for (final p in docPages)
+      if (aiEnabled || p.id != 'ai') p,
+  ];
+
+  void _select(String id) {
+    if (id == _pageId) return;
     setState(() {
-      _index = index;
-      _future = loadDocMarkdown(docPages[index].id);
+      _pageId = id;
+      _future = loadDocMarkdown(id);
     });
   }
 
-  void _reload() => setState(() => _future = loadDocMarkdown(docPages[_index].id));
+  void _reload() => setState(() => _future = loadDocMarkdown(_pageId));
 
   void _open(String url) => launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
 
-  void _onLink(String? href) {
+  void _onLink(String? href, List<({String id, String title})> pages) {
     if (href == null || href.isEmpty || href.startsWith('#')) return;
     if (href.startsWith('http://') || href.startsWith('https://')) return _open(href);
     // 指向官网首页等站外页面
@@ -38,18 +44,24 @@ class _DocsPageState extends State<DocsPage> {
     final name = path.split('/').last;
     if (name.endsWith('.html')) {
       final id = name.substring(0, name.length - 5);
-      final target = docPages.indexWhere((p) => p.id == id);
-      if (target >= 0) return _select(target);
+      if (pages.any((p) => p.id == id)) return _select(id);
     }
     // 其余的相对链接按文档页面地址解析后交给浏览器
-    _open(Uri.parse(docPageUrl(docPages[_index].id)).resolve(href).toString());
+    _open(Uri.parse(docPageUrl(_pageId)).resolve(href).toString());
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final page = docPages[_index];
+    final pages = _pages(AppScope.of(context).ai.enabled);
+    var index = pages.indexWhere((p) => p.id == _pageId);
+    if (index < 0) {
+      index = 0;
+      _pageId = pages.first.id;
+      _future = loadDocMarkdown(_pageId);
+    }
+    final page = pages[index];
     return LayoutBuilder(
       builder: (context, constraints) {
         final wide = constraints.maxWidth >= 760;
@@ -59,17 +71,14 @@ class _DocsPageState extends State<DocsPage> {
             if (!wide)
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
-                child: DropdownButton<int>(
+                child: DropdownButton<String>(
                   // 鼠标选完后不保留焦点高亮（否则会留一块灰底）
                   focusColor: Colors.transparent,
-                  value: _index,
+                  value: page.id,
                   isExpanded: true,
-                  items: [
-                    for (var i = 0; i < docPages.length; i++)
-                      DropdownMenuItem(value: i, child: Text(docPages[i].title)),
-                  ],
-                  onChanged: (i) {
-                    if (i != null) _select(i);
+                  items: [for (final p in pages) DropdownMenuItem(value: p.id, child: Text(p.title))],
+                  onChanged: (id) {
+                    if (id != null) _select(id);
                   },
                 ),
               ),
@@ -103,7 +112,7 @@ class _DocsPageState extends State<DocsPage> {
               ),
             ),
             const Divider(height: 1),
-            Expanded(child: _buildBody(theme)),
+            Expanded(child: _buildBody(theme, pages)),
           ],
         );
         if (!wide) return content;
@@ -115,13 +124,13 @@ class _DocsPageState extends State<DocsPage> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(8, 12, 8, 16),
                 children: [
-                  for (var i = 0; i < docPages.length; i++)
+                  for (final p in pages)
                     ListTile(
                       dense: true,
-                      selected: i == _index,
+                      selected: p.id == page.id,
                       contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-                      title: Text(docPages[i].title),
-                      onTap: () => _select(i),
+                      title: Text(p.title),
+                      onTap: () => _select(p.id),
                     ),
                 ],
               ),
@@ -134,7 +143,7 @@ class _DocsPageState extends State<DocsPage> {
     );
   }
 
-  Widget _buildBody(ThemeData theme) {
+  Widget _buildBody(ThemeData theme, List<({String id, String title})> pages) {
     final scheme = theme.colorScheme;
     return FutureBuilder<String>(
       future: _future,
@@ -159,7 +168,7 @@ class _DocsPageState extends State<DocsPage> {
                     children: [
                       FilledButton.tonal(onPressed: _reload, child: Text(context.l10n.deviceLoginDialogRetry)),
                       TextButton(
-                        onPressed: () => _open(docPageUrl(docPages[_index].id)),
+                        onPressed: () => _open(docPageUrl(_pageId)),
                         child: Text(context.l10n.docsOpenBrowser),
                       ),
                     ],
@@ -175,7 +184,7 @@ class _DocsPageState extends State<DocsPage> {
             padding: const EdgeInsets.fromLTRB(20, 12, 24, 32),
             child: MarkdownBody(
               data: snap.data!,
-              onTapLink: (_, href, _) => _onLink(href),
+              onTapLink: (_, href, _) => _onLink(href, pages),
               styleSheet: MarkdownStyleSheet.fromTheme(theme).copyWith(
                 h1: theme.textTheme.headlineSmall,
                 h2: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w500),

@@ -13,8 +13,10 @@ import 'core/auth/yggdrasil.dart';
 import 'core/auth/yggdrasil_connect.dart';
 import 'core/ai/ai_chat.dart';
 import 'core/ai/ai_context.dart';
+import 'core/ai/ai_feature.dart';
 import 'core/ai/ai_tools.dart';
 import 'core/ai/mcp_hub.dart';
+import 'core/hud_bridge.dart';
 import 'widgets/app_background.dart';
 import 'compat/pcl/paths.dart';
 import 'core/config.dart';
@@ -64,12 +66,19 @@ class AppState extends ChangeNotifier {
   AppState._(this.config, this.accounts) {
     config.addListener(notifyListeners);
     background.addListener(notifyListeners);
+    ai = AiFeature(
+      config,
+      chats,
+      onEnable: Platform.isAndroid ? () => HudBridge.start(config, chats) : null,
+      onDisable: Platform.isAndroid ? HudBridge.stop : null,
+    );
     chats
       ..hub = McpHub(this, AiToolbox(this))
-      ..toolsEnabled = (() => config.aiTools)
+      ..enabled = (() => ai.enabled)
+      ..toolsEnabled = (() => ai.toolsEnabled)
       ..confirmRead = (() => config.aiConfirmRead)
-      ..contextWindow = ((ai) =>
-          config.aiContextWindow > 0 ? config.aiContextWindow : knownContextWindow(ai.model) ?? defaultContextWindow)
+      ..contextWindow = ((s) =>
+          config.aiContextWindow > 0 ? config.aiContextWindow : knownContextWindow(s.model) ?? defaultContextWindow)
       ..compactAt = (() => config.aiCompactAt);
   }
 
@@ -159,6 +168,9 @@ class AppState extends ChangeNotifier {
 
   /// AI 助手的对话（单独通知，避免回答生成时整个界面重建）
   final chats = ChatStore.load();
+
+  /// AI 功能总开关与后台服务生命周期管理
+  late final AiFeature ai;
 
   /// 电脑端的个性化背景（背景图片、毛玻璃面板、从背景取主题色）
   late final background = BackgroundController(config);
@@ -685,8 +697,8 @@ class AppState extends ChangeNotifier {
           turnip: turnip,
           instance: id,
           hud: cfg.gameHud,
-          hudAi: cfg.gameHudAi,
-          hudAiLog: cfg.gameHudAiLog,
+          hudAi: ai.hudAiEnabled,
+          hudAiLog: ai.hudAiLogEnabled,
           touchController: touchController,
         );
         await config.update({'launchCount': count});

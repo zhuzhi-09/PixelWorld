@@ -25,6 +25,7 @@ void openDiagnosis(BuildContext context, CrashReport report) {
 /// 游戏崩溃时弹出：显示本地规则的结论，可进入错误分析页
 Future<void> showCrashDialog(BuildContext context, CrashReport report) async {
   final theme = Theme.of(context);
+  final aiEnabled = AppScope.read(context).ai.enabled;
   final action = await showDialog<String>(
     context: context,
     builder: (context) => AlertDialog(
@@ -40,7 +41,7 @@ Future<void> showCrashDialog(BuildContext context, CrashReport report) async {
             const SizedBox(height: 12),
             if (report.findings.isEmpty)
               Text(
-                context.l10n.diagnoseNoKnownProblemMatched,
+                aiEnabled ? context.l10n.diagnoseNoKnownProblemMatched : context.l10n.diagnoseNoKnownProblemMatchedNoAi,
                 style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
               )
             else
@@ -65,19 +66,22 @@ Future<void> showCrashDialog(BuildContext context, CrashReport report) async {
       actions: [
         TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l10n.windowClose)),
         TextButton(onPressed: () => Navigator.pop(context, 'log'), child: Text(context.l10n.commonViewLog)),
-        TextButton(onPressed: () => Navigator.pop(context, 'diagnose'), child: Text(context.l10n.subDiagnose)),
-        FilledButton.icon(
-          onPressed: () => Navigator.pop(context, 'ai'),
-          icon: const Icon(Icons.auto_awesome, size: 18),
-          label: Text(context.l10n.diagnoseAIAnalysis),
-        ),
+        if (aiEnabled) ...[
+          TextButton(onPressed: () => Navigator.pop(context, 'diagnose'), child: Text(context.l10n.subDiagnose)),
+          FilledButton.icon(
+            onPressed: () => Navigator.pop(context, 'ai'),
+            icon: const Icon(Icons.auto_awesome, size: 18),
+            label: Text(context.l10n.diagnoseAIAnalysis),
+          ),
+        ] else
+          FilledButton(onPressed: () => Navigator.pop(context, 'diagnose'), child: Text(context.l10n.subDiagnose)),
       ],
     ),
   );
   if (!context.mounted) return;
   if (action == 'log') ShellNav.of(context).open(SubPage.log);
   if (action == 'diagnose') openDiagnosis(context, report);
-  if (action == 'ai') await startAiDiagnosis(context, report);
+  if (action == 'ai' && aiEnabled) await startAiDiagnosis(context, report);
 }
 
 /// 错误分析：环境、本地规则的结论、日志摘录与 AI 分析
@@ -93,8 +97,9 @@ class DiagnosePage extends StatelessWidget {
     if (report == null) {
       return ContentPanel(child: Center(child: Text(context.l10n.diagnoseNothingAnalyze)));
     }
-    final ai = AiSettings.load(state.config);
-    final session = report.sessionId == null ? null : state.chats.byId(report.sessionId!);
+    final aiEnabled = state.ai.enabled;
+    final ai = aiEnabled ? AiSettings.load(state.config) : null;
+    final session = !aiEnabled || report.sessionId == null ? null : state.chats.byId(report.sessionId!);
 
     return Padding(
       padding: const EdgeInsets.only(left: 8),
@@ -119,7 +124,9 @@ class DiagnosePage extends StatelessWidget {
                     contentPadding: EdgeInsets.symmetric(horizontal: 20, vertical: 8),
                     leading: Icon(Icons.help_outline),
                     title: Text(context.l10n.diagnoseNoKnownProblemMatched2),
-                    subtitle: Text(context.l10n.diagnoseUseAIAnalysisBelow),
+                    subtitle: Text(
+                      aiEnabled ? context.l10n.diagnoseUseAIAnalysisBelow : context.l10n.diagnoseUseLogExcerptBelow,
+                    ),
                   ),
                 for (final f in report.findings)
                   ListTile(
@@ -139,31 +146,32 @@ class DiagnosePage extends StatelessWidget {
                   ),
               ],
             ),
-            SettingsGroup(
-              title: context.l10n.diagnoseAIAnalysis,
-              children: [
-                ListTile(
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                  leading: Icon(Icons.auto_awesome, color: scheme.primary),
-                  title: Text(
-                    session != null ? context.l10n.diagnoseExistingAIConversation : context.l10n.diagnoseAnalyzeAI,
-                  ),
-                  subtitle: Text(
-                    session != null
-                        ? context.l10n.diagnoseContinueCrashsConversationAI
-                        : ai.ready
-                        ? context.l10n.diagnoseStartsNewConversationSends(ai.host, ai.model)
-                        : context.l10n.diagnoseAnalyzeLogYourOwn,
-                  ),
-                  trailing: FilledButton.tonal(
-                    onPressed: () => startAiDiagnosis(context, report),
-                    child: Text(
-                      session != null ? context.l10n.diagnoseViewConversation : context.l10n.diagnoseAIAnalysis,
+            if (aiEnabled)
+              SettingsGroup(
+                title: context.l10n.diagnoseAIAnalysis,
+                children: [
+                  ListTile(
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                    leading: Icon(Icons.auto_awesome, color: scheme.primary),
+                    title: Text(
+                      session != null ? context.l10n.diagnoseExistingAIConversation : context.l10n.diagnoseAnalyzeAI,
+                    ),
+                    subtitle: Text(
+                      session != null
+                          ? context.l10n.diagnoseContinueCrashsConversationAI
+                          : ai!.ready
+                          ? context.l10n.diagnoseStartsNewConversationSends(ai.host, ai.model)
+                          : context.l10n.diagnoseAnalyzeLogYourOwn,
+                    ),
+                    trailing: FilledButton.tonal(
+                      onPressed: () => startAiDiagnosis(context, report),
+                      child: Text(
+                        session != null ? context.l10n.diagnoseViewConversation : context.l10n.diagnoseAIAnalysis,
+                      ),
                     ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              ),
             SettingsGroup(
               title: context.l10n.diagnoseLogExcerpt,
               children: [

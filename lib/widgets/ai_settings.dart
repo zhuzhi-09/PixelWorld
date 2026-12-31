@@ -355,6 +355,7 @@ class AiToolsSettings extends StatelessWidget {
 /// 打开 AI 设置：在主界面里切到「设置」页的对应 AI 小节（[section] 为 ai、aiTools 或 aiWorkspace）；
 /// 不在主界面里时（例如还没有外壳的场景）退回单独的页面
 Future<void> showAiSettingsDialog(BuildContext context, {String section = 'ai'}) async {
+  if (!AppScope.read(context).ai.enabled) return;
   final nav = ShellNav.maybeOf(context);
   if (nav != null) {
     nav.openSettings(section);

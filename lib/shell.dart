@@ -185,15 +185,20 @@ class _ShellState extends State<Shell> {
     super.dispose();
   }
 
-  void _goMain(MainPage page) => setState(() {
-    _sub = null;
-    _page = page;
-  });
+  void _goMain(MainPage page) {
+    if (page == MainPage.ai && !AppScope.read(context).ai.enabled) return;
+    setState(() {
+      _sub = null;
+      _page = page;
+    });
+  }
 
   void _openSub(SubPage page) => setState(() => _sub = page);
 
   @override
   Widget build(BuildContext context) {
+    final aiEnabled = AppScope.of(context).ai.enabled;
+    final activePage = !aiEnabled && _page == MainPage.ai ? MainPage.home : _page;
     final pageView = switch (_sub) {
       SubPage.versions => const VersionsPage(),
       SubPage.log => const LogPage(),
@@ -201,13 +206,13 @@ class _ShellState extends State<Shell> {
       SubPage.tasks => const TasksPage(),
       SubPage.diagnose => const DiagnosePage(),
       null => IndexedStack(
-        index: _page.index,
+        index: activePage.index,
         children: [
           const HomePage(),
           const DownloadPage(),
           const SettingsPage(),
           const ToolsPage(),
-          const AiPage(),
+          if (aiEnabled) const AiPage() else const SizedBox.shrink(),
           if (isDesktop) const SizedBox.shrink() else const EmbeddedFileManager(),
         ],
       ),
@@ -230,7 +235,7 @@ class _ShellState extends State<Shell> {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _Rail(page: _page, sub: _sub, onMain: _goMain),
+                  _Rail(page: activePage, sub: _sub, aiEnabled: aiEnabled, onMain: _goMain),
                   Expanded(
                     child: MediaQuery.removePadding(
                       context: context,
@@ -245,7 +250,7 @@ class _ShellState extends State<Shell> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             _TopBar(
-                              page: _page,
+                              page: activePage,
                               sub: _sub,
                               onBack: () => setState(() => _sub = null),
                               rootKey: _rootKey,
@@ -274,10 +279,11 @@ class _ShellState extends State<Shell> {
 
 /// 窄侧栏：图标 + 短文字。手机横屏时背景一直铺到挖孔那一侧，内容从挖孔右边开始。
 class _Rail extends StatelessWidget {
-  const _Rail({required this.page, required this.sub, required this.onMain});
+  const _Rail({required this.page, required this.sub, required this.aiEnabled, required this.onMain});
 
   final MainPage page;
   final SubPage? sub;
+  final bool aiEnabled;
   final ValueChanged<MainPage> onMain;
 
   @override
@@ -317,7 +323,7 @@ class _Rail extends StatelessWidget {
               // 手机上的内置文件管理器（电脑上打开文件夹用系统的资源管理器）
               if (!isDesktop) item(MainPage.files, Icons.folder_outlined, Icons.folder),
               item(MainPage.settings, Icons.settings_outlined, Icons.settings),
-              item(MainPage.ai, Icons.chat_bubble_outline, Icons.chat_bubble, 'AI'),
+              if (aiEnabled) item(MainPage.ai, Icons.chat_bubble_outline, Icons.chat_bubble, 'AI'),
             ],
           ),
         ),

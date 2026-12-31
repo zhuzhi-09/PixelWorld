@@ -187,6 +187,9 @@ class ChatStore extends ChangeNotifier {
   /// 工具的统一出入口（内置服务与外部 MCP 服务），由 AppState 设置
   McpHub? hub;
 
+  /// AI 功能总开关（由 AppState 绑定到 [AiFeature.enabled]）
+  bool Function() enabled = () => true;
+
   /// 是否向模型提供操作，以及只读操作是否也需要确认
   bool Function() toolsEnabled = () => true;
   bool Function() confirmRead = () => false;
@@ -264,8 +267,12 @@ class ChatStore extends ChangeNotifier {
 
   /// 把较早的对话压缩成摘要；成功时返回 true
   Future<bool> compact(ChatSession s, AiSettings ai) async {
+    if (!enabled()) return false;
     final cut = _cutIndex(s);
     if (cut == null || _compacting.contains(s.id)) return false;
+    // 关闭 AI 后马上又打开时，已经停掉的压缩也不能接着保存摘要
+    final gen = _gen[s.id] ?? 0;
+    bool stopped() => !enabled() || (_gen[s.id] ?? 0) != gen;
     _compacting.add(s.id);
     _errors.remove(s.id);
     notifyListeners();
@@ -284,8 +291,10 @@ class ChatStore extends ChangeNotifier {
       final prompt = '${s.summary == null ? '' : '【已有的摘要】\n${s.summary}\n\n'}【需要压缩的对话】\n$text';
       final out = StringBuffer();
       await for (final e in aiStream(ai, compactSystemPrompt, [AiMessage('user', prompt)])) {
+        if (stopped()) return false;
         if (e is AiText) out.write(e.text);
       }
+      if (stopped()) return false;
       final summary = out.toString().trim();
       if (summary.isEmpty) throw AiException(tr.aiChatModelReturnedNoSummary);
       s
@@ -295,7 +304,7 @@ class ChatStore extends ChangeNotifier {
       await _save(s);
       return true;
     } catch (e) {
-      _errors[s.id] = tr.aiChatCouldntCompactContext(e);
+      if (!stopped()) _errors[s.id] = tr.aiChatCouldntCompactContext(e);
       return false;
     } finally {
       _compacting.remove(s.id);
@@ -344,6 +353,7 @@ class ChatStore extends ChangeNotifier {
     bool interactive = true,
     bool focus = true,
   }) {
+    if (!enabled()) throw AiException(tr.aiFeatureDisabled);
     final now = DateTime.now();
     final s =
         session ?? ChatSession(id: newId(), title: title ?? titleFrom(text), created: now, updated: now, messages: []);
@@ -389,7 +399,7 @@ class ChatStore extends ChangeNotifier {
 
   /// 重新生成：去掉最后一条文字回答（如果有），再次请求
   void retry(ChatSession s, AiSettings ai) {
-    if (isBusy(s.id) || s.messages.isEmpty) return;
+    if (!enabled() || isBusy(s.id) || s.messages.isEmpty) return;
     final last = s.messages.last;
     if (last.role == 'assistant' && last.toolCalls.isEmpty) s.messages.removeLast();
     unawaited(_run(s, ai));
@@ -419,8 +429,9 @@ class ChatStore extends ChangeNotifier {
   }
 
   Future<void> _run(ChatSession s, AiSettings ai, {String? systemExtra, bool interactive = true}) async {
+    if (!enabled()) return;
     final gen = _gen[s.id] ?? 0;
-    bool stopped() => (_gen[s.id] ?? 0) != gen;
+    bool stopped() => !enabled() || (_gen[s.id] ?? 0) != gen;
     _errors.remove(s.id);
     _busy.add(s.id);
     _bump(s);
@@ -434,6 +445,8 @@ class ChatStore extends ChangeNotifier {
       final system = [assistantSystemPrompt, ?extra, ?systemExtra].join('\n\n');
       // 工作区与联网任务需要更多轮工具调用
       for (var round = 0; round < 32; round++) {
+        // 等待工具列表期间可能已经停止或关闭了 AI：不再发出请求
+        if (stopped()) return;
         _streaming[s.id] = '';
         notifyListeners();
         AiTurnEnd? end;
@@ -477,10 +490,18 @@ class ChatStore extends ChangeNotifier {
         // 依次处理工具调用；只读操作直接执行，其余等用户确认
         for (final call in calls) {
           if (stopped()) return;
-          final result = await _handle(s, call, stopped, interactive: interactive);
-          if (stopped()) return;
+          var ran = false;
+          final result = await _handle(s, call, stopped, interactive: interactive, onRun: () => ran = true);
+          if (stopped() && !ran) return;
+          // 已经执行的操作总要记下结果，否则下次继续对话时会被当成没有执行
           s.messages.add(result);
           unawaited(_save(s));
+          if (stopped()) {
+            // 执行期间关闭了 AI：stopAll 留着 _busy，到这里这一轮才真正结束
+            _busy.remove(s.id);
+            notifyListeners();
+            return;
+          }
           notifyListeners();
         }
       }
@@ -509,6 +530,7 @@ class ChatStore extends ChangeNotifier {
     AiToolCall call,
     bool Function() stopped, {
     bool interactive = true,
+    void Function()? onRun,
   }) async {
     final h = hub;
     final pending = _pending[call.id] = PendingTool(s.id, call, h?.find(call.name));
@@ -537,10 +559,16 @@ class ChatStore extends ChangeNotifier {
           notifyListeners();
         },
         onRun: () {
+          onRun?.call();
           pending.running = true;
           notifyListeners();
         },
         approve: (tool, plan) async {
+          // 准备期间已经停止或关闭了 AI：不需要确认的操作也不再执行
+          if (stopped()) {
+            cancelled = true;
+            return false;
+          }
           final needsApproval = switch (tool.kind) {
             ToolKind.read => confirmRead(),
             ToolKind.write => !(_allowed[s.id]?.contains(call.name) ?? false),
@@ -591,6 +619,31 @@ class ChatStore extends ChangeNotifier {
     }
     s.updated = DateTime.now();
     unawaited(_save(s));
+    notifyListeners();
+  }
+
+  /// 停止全部进行中的回答，并取消所有等待确认的操作（关闭 AI 总开关时调用）
+  void stopAll() {
+    // 用户手动开始的压缩不算在 _busy 里，单独作废
+    for (final id in _compacting) {
+      if (!_busy.contains(id)) _gen[id] = (_gen[id] ?? 0) + 1;
+    }
+    for (final id in _busy.toList()) {
+      final s = byId(id);
+      if (isExecuting(id)) {
+        // 执行到一半的操作停不下来：等它做完、记下结果后由 _run 结束这一轮
+        _gen[id] = (_gen[id] ?? 0) + 1;
+      } else if (s != null) {
+        stop(s);
+      } else {
+        _gen[id] = (_gen[id] ?? 0) + 1;
+        _busy.remove(id);
+        _streaming.remove(id);
+      }
+    }
+    for (final m in _pending.values.toList()) {
+      if (m.waiting) m._decision!.complete(false);
+    }
     notifyListeners();
   }
 

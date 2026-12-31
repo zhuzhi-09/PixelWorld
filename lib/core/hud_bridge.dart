@@ -36,8 +36,18 @@ class HudBridge {
 
   static File get _file => File(p.join(Paths.appData, 'hud_bridge.json'));
 
-  static Future<void> start(LauncherConfig config, ChatStore chats) async {
-    if (_server != null) return;
+  /// 启动和停止排队执行：快速开关 AI 时，后一次总在前一次完成之后按当时的设置处理
+  static Future<void> _queue = Future.value();
+
+  static Future<void> _enqueue(Future<void> Function() task) =>
+      _queue = _queue.then((_) => task()).catchError((Object _) {});
+
+  static Future<void> start(LauncherConfig config, ChatStore chats) => _enqueue(() => _start(config, chats));
+
+  static Future<void> stop() => _enqueue(_stop);
+
+  static Future<void> _start(LauncherConfig config, ChatStore chats) async {
+    if (_server != null || config.aiDisabled) return;
     try {
       final token = base64Url.encode([for (var i = 0; i < 18; i++) Random.secure().nextInt(256)]);
       final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
@@ -52,7 +62,7 @@ class HudBridge {
     }
   }
 
-  static Future<void> stop() async {
+  static Future<void> _stop() async {
     await _subscription?.cancel();
     _subscription = null;
     for (final s in _clients.toList()) {
@@ -97,7 +107,7 @@ class HudBridge {
             try {
               socket.write('${jsonEncode(m)}\n');
             } catch (_) {}
-          });
+          }, enabled: () => !config.aiDisabled);
           continue;
         }
         await session?.handle(msg);
@@ -116,17 +126,22 @@ class HudBridge {
 
 /// 一个游戏内连接上的请求处理，与网络无关，便于测试
 class HudSession {
-  HudSession(this.chats, this.settings, this.send);
+  HudSession(this.chats, this.settings, this.send, {bool Function()? enabled}) : _enabled = enabled ?? (() => true);
 
   final ChatStore chats;
   final AiSettings Function() settings;
   final void Function(Map<String, dynamic>) send;
+  final bool Function() _enabled;
 
   /// 正在转发的回答：请求 id → 监听
   final _watching = <int, void Function()>{};
 
   Future<void> handle(Map<String, dynamic> msg) async {
     final id = (msg['id'] as num?)?.toInt() ?? 0;
+    if (!_enabled()) {
+      send({'type': 'error', 'id': id, 'message': tr.aiFeatureDisabled});
+      return;
+    }
     switch ('${msg['type']}') {
       case 'list':
         send({

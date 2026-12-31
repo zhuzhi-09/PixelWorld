@@ -10448,6 +10448,48 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'安装并启动'**
   String get touchTipInstallAndLaunch;
+
+  /// No description provided for @settingsDisableAi.
+  ///
+  /// In zh, this message translates to:
+  /// **'关闭全部 AI 功能'**
+  String get settingsDisableAi;
+
+  /// No description provided for @settingsDisableAiHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'开启后禁用软件内所有 AI 功能并隐藏相关入口；已有配置和对话记录不会被删除'**
+  String get settingsDisableAiHint;
+
+  /// No description provided for @aiFeatureDisabled.
+  ///
+  /// In zh, this message translates to:
+  /// **'AI 功能已在设置中关闭'**
+  String get aiFeatureDisabled;
+
+  /// No description provided for @gameHudHintNoAi.
+  ///
+  /// In zh, this message translates to:
+  /// **'在游戏画面上显示一个可拖动的小球，点开可以看基础信息'**
+  String get gameHudHintNoAi;
+
+  /// No description provided for @diagnoseNoKnownProblemMatchedNoAi.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有匹配到已知的问题，可以查看日志或错误分析。'**
+  String get diagnoseNoKnownProblemMatchedNoAi;
+
+  /// No description provided for @diagnoseUseLogExcerptBelow.
+  ///
+  /// In zh, this message translates to:
+  /// **'可以查看下面的日志摘录自行判断'**
+  String get diagnoseUseLogExcerptBelow;
+
+  /// No description provided for @toolsLauncherFirstMatchesCommonNoAi.
+  ///
+  /// In zh, this message translates to:
+  /// **'启动器会用本地规则匹配常见问题；游戏崩溃时会自动弹出提示。'**
+  String get toolsLauncherFirstMatchesCommonNoAi;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

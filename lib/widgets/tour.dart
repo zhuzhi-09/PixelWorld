@@ -100,7 +100,7 @@ class _TourTargetState extends State<TourTarget> {
 }
 
 class _Step {
-  const _Step(this.title, this.body, {this.target, this.page, this.mobileOnly = false});
+  const _Step(this.title, this.body, {this.target, this.page, this.mobileOnly = false, this.aiOnly = false});
 
   final String title;
   final String body;
@@ -111,6 +111,7 @@ class _Step {
   /// 显示这一步前先切到哪个主页面
   final MainPage? page;
   final bool mobileOnly;
+  final bool aiOnly;
 }
 
 List<_Step> get _steps => [
@@ -123,7 +124,7 @@ List<_Step> get _steps => [
   _Step(tr.tourBackgroundTasks, tr.tourDownloadsInstallsRunBackground, target: 'top.tasks'),
   _Step(tr.navTools, tr.tourMultiplayerLobbyLANTransfer, target: 'rail.tools'),
   _Step(tr.navFiles, tr.tourFileManagerYourPhone, target: 'rail.files', mobileOnly: true),
-  _Step(tr.navAiAssistant, tr.tourAskAIWhenSomething, target: 'rail.ai'),
+  _Step(tr.navAiAssistant, tr.tourAskAIWhenSomething, target: 'rail.ai', aiOnly: true),
   _Step(tr.navSettings, tr.tourThemeBackgroundImageHome, target: 'rail.settings'),
   _Step(tr.commonAllSet, tr.tourHeadDownloadInstallInstance),
 ];
@@ -138,10 +139,12 @@ void startTour(BuildContext context, {VoidCallback? onClose}) {
   if (_entry != null) return;
   final nav = ShellNav.maybeOf(context);
   final overlay = Overlay.of(context, rootOverlay: true);
-  final config = AppScope.read(context).config;
+  final state = AppScope.read(context);
+  final config = state.config;
+  final aiEnabled = state.ai.enabled;
   final steps = [
     for (final s in _steps)
-      if (!s.mobileOnly || !isDesktop) s,
+      if ((!s.mobileOnly || !isDesktop) && (!s.aiOnly || aiEnabled)) s,
   ];
   late final OverlayEntry entry;
   entry = OverlayEntry(
