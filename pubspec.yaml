@@ -51,6 +51,14 @@ flutter:
     - assets/icon/icon.png
     # 用户协议与隐私说明（lib/widgets/agreement_dialog.dart）
     - assets/legal/
+    # 许可证与版权声明，连同 NOTICE 里提到的文件，随各平台的安装包一起分发
+    - LICENSE
+    - NOTICE
+    - PCL-GUIDE.md
+    - android/runtime/LICENSE
+    - android/runtime/NOTICE.md
+    - android/runtime/licenses/
+    - tool/glfw/LICENSE.md
     # Apple 芯片的 Mac 上运行 1.13～1.18 用的 GLFW（lib/core/mac_glfw.dart）
     - assets/macos/libglfw.3.dylib
     # 模组中文名对照表（lib/core/mod_names.dart）
