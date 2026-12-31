@@ -59,4 +59,5 @@ Pixel World 的下列部分参考了 PCL-CE 的源代码。文件名以 PCL-CE �
 
 安卓游戏运行时（android/runtime）单独以 LGPL-3.0 授权，来源见
 android/runtime/NOTICE.md。
-修改版 GLFW（assets/macos/libglfw.3.dylib）以 zlib 许可证授权，见 tool/glfw/。
+修改版 GLFW（assets/macos/libglfw.3.dylib）以 zlib 许可证授权，见
+tool/glfw/LICENSE.md。
