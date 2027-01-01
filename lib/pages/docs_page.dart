@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../app_scope.dart';
@@ -185,6 +186,7 @@ class _DocsPageState extends State<DocsPage> {
             child: MarkdownBody(
               data: snap.data!,
               onTapLink: (_, href, _) => _onLink(href, pages),
+              imageBuilder: (uri, _, alt) => DocImage(name: docImageName('$uri'), alt: alt ?? ''),
               styleSheet: MarkdownStyleSheet.fromTheme(theme).copyWith(
                 h1: theme.textTheme.headlineSmall,
                 h2: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w500),
@@ -212,6 +214,42 @@ class _DocsPageState extends State<DocsPage> {
               ),
             ),
           ),
+        );
+      },
+    );
+  }
+}
+
+/// 文档里的图片（目前只有二维码）；加载不了时写出替代文字
+class DocImage extends StatefulWidget {
+  const DocImage({super.key, required this.name, required this.alt});
+
+  /// 见 [docImageName]
+  final String? name;
+
+  /// 没有替代文字的是装饰图片，不显示
+  final String alt;
+
+  @override
+  State<DocImage> createState() => _DocImageState();
+}
+
+class _DocImageState extends State<DocImage> {
+  static const _size = 220.0;
+
+  late final Future<String>? _svg = widget.name == null || widget.alt.isEmpty ? null : loadDocImage(widget.name!);
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.alt.isEmpty) return const SizedBox.shrink();
+    return FutureBuilder<String>(
+      future: _svg,
+      builder: (context, snap) {
+        if (_svg == null || snap.hasError) return Text(widget.alt);
+        if (!snap.hasData) return const SizedBox.square(dimension: _size);
+        return ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: SvgPicture.string(snap.data!, width: _size, height: _size, semanticsLabel: widget.alt),
         );
       },
     );

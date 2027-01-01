@@ -1470,6 +1470,7 @@
   "docsVersionsLoaders": "Versions and loaders",
   "docsAndroid": "Android",
   "docsFAQTroubleshooting": "FAQ and troubleshooting",
+  "docsQqBot": "QQ group bot",
   "docsLauncherAPI": "Launcher API",
   "docsDocumentEmpty": "The document is empty",
   "docsCouldntLoadDocsCheck": "Couldn't load the docs ({error}); check your network and try again",

@@ -20,6 +20,7 @@ List<({String id, String title})> get docPages => [
   (id: 'android', title: tr.docsAndroid),
   (id: 'ai', title: tr.oobeAITroubleshooting),
   (id: 'troubleshooting', title: tr.docsFAQTroubleshooting),
+  (id: 'qq-bot', title: tr.docsQqBot),
   (id: 'api', title: tr.docsLauncherAPI),
 ];
 
@@ -31,22 +32,36 @@ const _docSources = [docSite, _rawDocs, 'https://ghproxy.net/$_rawDocs', 'https:
 
 String docPageUrl(String id) => '$docSite/$id.html';
 
+/// 文档里图片的文件名：只认官网文档目录里的 SVG（例如交流群二维码），其余返回 null，不显示
+String? docImageName(String src) {
+  final url = Uri.tryParse(src);
+  if (url == null) return null;
+  final full = Uri.parse('$docSite/').resolveUri(url);
+  final name = full.pathSegments.lastOrNull ?? '';
+  return '$full' == '$docSite/$name' && RegExp(r'^[\w-]+\.svg$').hasMatch(name) ? name : null;
+}
+
 final _client = HttpClient()
   ..userAgent = '${AppInfo.name}/${AppInfo.version}'
   ..connectionTimeout = const Duration(seconds: 10);
 
 /// 读取一页文档并转换成 Markdown。优先联网，失败时使用上次缓存的版本。
-Future<String> loadDocMarkdown(String id) async {
-  final cache = File(p.join(Paths.appData, 'docs-cache', '$id.md'));
+Future<String> loadDocMarkdown(String id) => _load('$id.html', '$id.md', htmlToMarkdown);
+
+/// 读取文档里的一张图片（[name] 见 [docImageName]），来源和缓存与正文相同
+Future<String> loadDocImage(String name) =>
+    _load(name, name, (s) => s.contains('<svg') ? s : throw Exception(tr.docsDocumentEmpty));
+
+Future<String> _load(String file, String cacheName, String Function(String) convert) async {
+  final cache = File(p.join(Paths.appData, 'docs-cache', cacheName));
   Object? error;
   for (final base in _docSources) {
     try {
-      final html = await _get('$base/$id.html');
-      final md = htmlToMarkdown(html);
-      if (md.trim().isEmpty) throw Exception(tr.docsDocumentEmpty);
+      final text = convert(await _get('$base/$file'));
+      if (text.trim().isEmpty) throw Exception(tr.docsDocumentEmpty);
       await cache.parent.create(recursive: true);
-      await cache.writeAsString(md);
-      return md;
+      await cache.writeAsString(text);
+      return text;
     } catch (e) {
       error = e;
     }
@@ -106,6 +121,11 @@ String _block(dom.Element el) {
       return _table(el);
     case 'hr':
       return '---';
+    case 'img':
+      // 单独成段的图片；没有替代文字的是装饰，不显示
+      final src = el.attributes['src'] ?? '';
+      final alt = (el.attributes['alt'] ?? '').replaceAll(RegExp(r'[\[\]\n]'), ' ').trim();
+      return src.isEmpty || alt.isEmpty ? '' : '![$alt]($src)';
     case 'details':
       return _details(el);
     case 'div':

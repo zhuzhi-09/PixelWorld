@@ -1470,6 +1470,7 @@
   "docsVersionsLoaders": "版本與載入器",
   "docsAndroid": "安卓版",
   "docsFAQTroubleshooting": "常見問題與排錯",
+  "docsQqBot": "QQ 群機器人",
   "docsLauncherAPI": "啟動器介面",
   "docsDocumentEmpty": "文檔內容為空",
   "docsCouldntLoadDocsCheck": "無法取得文檔（{error}），請檢查網路後重試",

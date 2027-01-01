@@ -5188,6 +5188,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get docsFAQTroubleshooting => '常见问题与排错';
 
   @override
+  String get docsQqBot => 'QQ 群机器人';
+
+  @override
   String get docsLauncherAPI => '启动器接口';
 
   @override
@@ -11360,6 +11363,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get docsFAQTroubleshooting => '常見問題與排錯';
+
+  @override
+  String get docsQqBot => 'QQ 群機器人';
 
   @override
   String get docsLauncherAPI => '啟動器介面';
