@@ -195,14 +195,13 @@ main > section { padding: 40px 0; }
 .dl .s-card .btn { margin-top: 24px; align-self: flex-start; }
 .ver { margin-top: 24px; color: var(--md-sys-color-on-surface-variant); }
 
-/* ---------- 公告 ---------- */
-.notice.announce {
-  margin-top: 16px;
-  background: var(--md-sys-color-primary-container);
-  color: var(--md-sys-color-on-primary-container);
-}
-.notice.announce .title-medium { color: inherit; }
-.notice.announce p + p { margin-top: 4px; }
+/* ---------- 交流群 ---------- */
+.community { flex-direction: row; align-items: center; gap: 32px; padding: 32px; }
+.community .text { flex: 1; min-width: 0; }
+.community .gid { color: var(--md-sys-color-on-surface); user-select: all; }
+.community .actions { margin-top: 24px; }
+.community .qr { flex: none; text-align: center; color: var(--md-sys-color-on-surface-variant); }
+.community .qr img { display: block; width: 176px; height: 176px; margin-bottom: 8px; border-radius: 16px; background: #fff; }
 
 /* ---------- 声明：Tonal card ---------- */
 .notice {
@@ -253,6 +252,7 @@ footer p + p { margin-top: 4px; }
   .hero .s-sub { margin-left: auto; margin-right: auto; }
   .actions { justify-content: center; }
   .display-medium { font-size: 36px; line-height: 44px; }
+  .community .actions { justify-content: flex-start; }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 599px) {
@@ -262,6 +262,8 @@ footer p + p { margin-top: 4px; }
   .app-bar nav a[href*="github.com"] { display: none; }
   section { padding: 32px 0; }
   .notice { flex-direction: column; gap: 12px; padding: 20px; }
+  .community { flex-direction: column; align-items: stretch; gap: 24px; padding: 24px; }
+  .community .qr img { margin-left: auto; margin-right: auto; }
   summary { padding: 16px; }
   details .answer { padding: 0 16px 16px; }
   .headline-small { font-size: 22px; line-height: 28px; }
@@ -336,21 +338,15 @@ body { overflow-x: clip; }
 
 <main>
   <div class="wrap">
-    <div class="notice announce" role="status">
-      <span class="icon" aria-hidden="true">campaign</span>
-      <div class="body">
-        <p class="title-medium">界面正在重做，敬请期待</p>
-        <p class="body-medium">PCL 系列的界面在手机上不便于操作，我们正在迁移到为触屏重新设计的新界面。Pixel World 已完成品牌更新。</p>
-      </div>
-    </div>
     <div class="hero">
       <div class="hero-text">
         <h1 class="display-medium">Pixel World</h1>
         <p class="tagline headline-small">电脑和手机上的 Java Minecraft 启动器</p>
-        <p class="s-sub body-large">第三方 Minecraft 启动器，本项目为轻度使用 PCL 仓储库。界面布局参考 PCL 社区版（PCL-CE），视觉采用 Material Design 3，Windows、Android 与 macOS 通用。</p>
+        <p class="s-sub body-large">第三方 Minecraft 启动器，本项目为轻度使用 PCL 仓储库。界面布局参考 PCL 社区版（PCL-CE），视觉采用 Material Design 3，支持 Windows、macOS、Android，Linux 版正在测试。</p>
         <div class="actions">
           <a class="btn filled label-large" href="#download"><span class="icon" aria-hidden="true">download</span>立即下载</a>
           <a class="btn s-tonal label-large" href="https://github.com/zhuzhi-09/PixelWorld">查看源代码</a>
+          <a class="btn outlined label-large" href="#community"><span class="icon" aria-hidden="true">groups</span>加入交流群</a>
         </div>
       </div>
       <div class="hero-art"><img src="icon.png" alt="Pixel World 图标" width="288" height="288"></div>
@@ -365,8 +361,8 @@ body { overflow-x: clip; }
       </div>
       <div class="grid">
         <div class="s-card"><div class="s-tile"><span class="icon" aria-hidden="true">extension</span></div><h3 class="title-large">模组加载器</h3><p class="body-medium">Forge、NeoForge、Fabric、Quilt、OptiFine、LiteLoader、Cleanroom、LabyMod，一键安装。</p></div>
-        <div class="s-card"><div class="s-tile sec"><span class="icon" aria-hidden="true">download</span></div><h3 class="title-large">资源下载</h3><p class="body-medium">从 Modrinth 搜索模组、光影包、资源包和数据包，自动安装前置模组。</p></div>
-        <div class="s-card"><div class="s-tile ter"><span class="icon" aria-hidden="true">smartphone</span></div><h3 class="title-large">安卓版</h3><p class="body-medium">内置游戏运行时，支持 1.0 到最新版本；可选多种渲染器，带触屏按键与摇杆。</p></div>
+        <div class="s-card"><div class="s-tile sec"><span class="icon" aria-hidden="true">download</span></div><h3 class="title-large">资源下载</h3><p class="body-medium">从 Modrinth 搜索模组、整合包、光影包、资源包和数据包，自动安装前置模组。</p></div>
+        <div class="s-card"><div class="s-tile ter"><span class="icon" aria-hidden="true">smartphone</span></div><h3 class="title-large">安卓版</h3><p class="body-medium">内置游戏运行时，支持 1.7 及以上的 Java 版；可选多种渲染器，带触屏按键与摇杆，也能一键装触控模组。</p></div>
         <div class="s-card"><div class="s-tile sec"><span class="icon" aria-hidden="true">bolt</span></div><h3 class="title-large">快速下载</h3><p class="body-medium">官方源与 BMCLAPI 镜像自动切换，多线程下载，文件逐个校验。</p></div>
         <div class="s-card"><div class="s-tile ter"><span class="icon" aria-hidden="true">sync_alt</span></div><h3 class="title-large">局域网互传</h3><p class="body-medium">输入地址和配对码，就能在电脑和手机之间传版本、模组、配置和存档。</p></div>
         <div class="s-card"><div class="s-tile"><span class="icon" aria-hidden="true">troubleshoot</span></div><h3 class="title-large">崩溃分析</h3><p class="body-medium">自动分析崩溃原因；还可以接入你自己的 AI 接口帮忙排查，每次修改都需要你确认。</p></div>
@@ -393,7 +389,7 @@ body { overflow-x: clip; }
       <div class="grid">
         <div class="s-card">
           <div class="s-tile"><span class="icon" aria-hidden="true">desktop_windows</span></div><h3 class="title-large">Windows 安装版</h3>
-          <p class="body-medium">Windows 10 及以上，64 位。安装后可以自动更新。</p>
+          <p class="body-medium">Windows 10 及以上，64 位。安装后可以自动更新。骁龙等 ARM 电脑请到 <a href="https://github.com/zhuzhi-09/PixelWorld/releases/latest">发布页</a> 下载 ARM64 版（测试版）。</p>
           <a class="btn filled label-large" data-asset="windows-x64-setup.exe" href="https://github.com/zhuzhi-09/PixelWorld/releases/latest"><span class="icon" aria-hidden="true">download</span><span class="label">下载</span></a>
         </div>
         <div class="s-card">
@@ -412,7 +408,27 @@ body { overflow-x: clip; }
           <a class="btn filled label-large" data-asset="macos.dmg" href="https://github.com/zhuzhi-09/PixelWorld/releases/latest"><span class="icon" aria-hidden="true">download</span><span class="label">下载</span></a>
         </div>
       </div>
-      <p class="ver body-medium" id="ver">从 GitHub 下载较慢时，可以到 <a href="https://download.paperzhu.com">竹纸软件下载站</a> 下载（与 GitHub 同步最新正式版）。Linux 版尚未适配。想尝鲜可以下载 <a href="https://github.com/zhuzhi-09/PixelWorld/releases/tag/nightly">Nightly 测试版</a>，可能不稳定。</p>
+      <p class="ver body-medium" id="ver">从 GitHub 下载较慢时，可以到 <a href="https://download.paperzhu.com">竹纸软件下载站</a> 下载（与 GitHub 同步最新正式版）。Linux 版正在测试，目前只在 <a href="https://github.com/zhuzhi-09/PixelWorld/releases/tag/nightly">Nightly 测试版</a> 里提供，需要 Ubuntu 24.04 及以上（glibc 2.39+）。Nightly 包含最新改动，可能不稳定。</p>
+    </div>
+  </section>
+
+  <section id="community">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 class="headline-medium">交流群</h2>
+        <p class="lead body-large">使用上的问题、建议和新版本消息，都可以在群里聊。</p>
+      </div>
+      <div class="s-card community">
+        <div class="text">
+          <h3 class="title-large">QQ 群 <span class="gid">714670629</span></h3>
+          <p class="body-medium">群里有机器人「PWL助手」，可以查最新版本、查模组、看常见问题，也能签到。提问时请带上启动器版本、系统和截图。</p>
+          <div class="actions">
+            <a class="btn filled label-large" href="https://qm.qq.com/q/POGSkcMrU2"><span class="icon" aria-hidden="true">group_add</span>加入 QQ 群</a>
+            <a class="btn s-tonal label-large" href="docs/qq-bot.html">机器人怎么用</a>
+          </div>
+        </div>
+        <div class="qr body-small"><img src="docs/qq-group.svg" alt="Pixel World 交流群二维码，群号 714670629" width="176" height="176">用手机 QQ 扫码加群</div>
+      </div>
     </div>
   </section>
 
@@ -440,10 +456,10 @@ body { overflow-x: clip; }
       </div>
       <div class="faq-list">
         <details><summary><span class="q title-medium">和 PCL、PCL-CE 是什么关系？</span><span class="icon" aria-hidden="true">expand_more</span></summary><p class="answer body-large">Pixel World 是第三方 Minecraft 启动器，本项目为轻度使用 PCL 仓储库：界面布局参考 PCL-CE，用 Flutter 编写，视觉采用 Material Design 3，并增加了安卓版。它由第三方独立开发，与 PCL 和 PCL-CE 官方无关。可以从 PCL-CE 导入设置、游戏文件夹和账户。</p></details>
-        <details><summary><span class="q title-medium">为什么要改界面和改名？</span><span class="icon" aria-hidden="true">expand_more</span></summary><p class="answer body-large">PCL 系列的界面是为电脑设计的，在手机上不便于操作。Pixel World 已完成品牌更新，并继续把界面迁移到更适合触屏的新设计。更名不会影响现有的游戏版本、存档和设置。</p></details>
-        <details><summary><span class="q title-medium">安卓版能玩哪些版本？</span><span class="icon" aria-hidden="true">expand_more</span></summary><p class="answer body-large">支持 1.0 到最新的 Java 版，也能在手机上安装 Forge、NeoForge、OptiFine 等加载器。帧率取决于手机性能和所选的渲染器。</p></details>
+        <details><summary><span class="q title-medium">为什么要改界面和改名？</span><span class="icon" aria-hidden="true">expand_more</span></summary><p class="answer body-large">PCL 系列的界面是为电脑设计的，在手机上不便于操作。Pixel World 更新了品牌，也换成了更适合触屏的新界面。更名不会影响现有的游戏版本、存档和设置。</p></details>
+        <details><summary><span class="q title-medium">安卓版能玩哪些版本？</span><span class="icon" aria-hidden="true">expand_more</span></summary><p class="answer body-large">支持 1.7 及以上的 Java 版，也能在手机上直接安装 Forge、NeoForge、OptiFine 等加载器。帧率取决于手机性能和所选的渲染器。</p></details>
         <details><summary><span class="q title-medium">安装时提示「未知来源」或被拦截？</span><span class="icon" aria-hidden="true">expand_more</span></summary><p class="answer body-large">安卓版不在应用商店上架，需要允许浏览器或文件管理器安装应用。Windows 上如果 SmartScreen 提示，点「更多信息」→「仍要运行」。安装包都可以在 GitHub 上核对来源。</p></details>
-        <details><summary><span class="q title-medium">遇到问题去哪里反馈？</span><span class="icon" aria-hidden="true">expand_more</span></summary><p class="answer body-large">请在 <a href="https://github.com/zhuzhi-09/PixelWorld/issues">GitHub Issues</a> 反馈，不要打扰 PCL 的作者。</p></details>
+        <details><summary><span class="q title-medium">遇到问题去哪里反馈？</span><span class="icon" aria-hidden="true">expand_more</span></summary><p class="answer body-large">请在 <a href="https://github.com/zhuzhi-09/PixelWorld/issues">GitHub Issues</a> 反馈，也可以先到<a href="#community">交流群</a>里问。不要打扰 PCL 的作者。</p></details>
       </div>
     </div>
   </section>

@@ -6,11 +6,7 @@ description: Pixel World 使用文档：下载安装、第一次启动、版本�
 
 # 文档 {#index}
 
-Pixel World 是第三方 Minecraft 启动器，本项目为轻度使用 PCL 仓储库，支持 Windows、macOS、Linux 与 Android。这里是从安装到排错的完整说明。 {.lead}
-
-::: info
-<strong>界面正在重做，敬请期待。</strong>PCL 系列的界面在手机上不便于操作，Pixel World 已改用更适合触屏的新界面，并完成品牌更新。现有版本、存档和设置都会保留。
-:::
+Pixel World 是第三方 Minecraft 启动器，本项目为轻度使用 PCL 仓储库，支持 Windows、macOS 与 Android，Linux 版正在测试。这里是从安装到排错的完整说明。 {.lead}
 
 ::: info
 Pixel World 由第三方独立开发和维护，与 PCL 及其作者龙腾猫跃无关，也不代表 PCL 官方。遇到本软件的问题请到 [GitHub Issues](https://github.com/zhuzhi-09/PixelWorld/issues) 反馈，不要打扰 PCL 作者。
@@ -20,7 +16,7 @@ Pixel World 由第三方独立开发和维护，与 PCL 及其作者龙腾猫跃
   <a class="card" href="install.html">
     <span class="icon"><img src="/icons/material/download.svg" alt=""></span>
     <span class="t">下载与安装</span>
-    <span class="d">Windows、macOS、Android 的安装包与首次打开提示。</span>
+    <span class="d">Windows、macOS、Android、Linux 的安装包与首次打开提示。</span>
   </a>
   <a class="card" href="first-run.html">
     <span class="icon"><img src="/icons/material/rocket_launch.svg" alt=""></span>
@@ -38,11 +34,12 @@ Pixel World 由第三方独立开发和维护，与 PCL 及其作者龙腾猫跃
 
 - [下载与安装](./install.md)：系统要求、安装版与便携版的区别、GitHub 下载慢时怎么办。
 - [第一次启动](./first-run.md)：选择游戏文件夹、添加账户、准备 Java、安装并启动第一个版本。
-- [版本与加载器](./versions.md)：原版与 Forge、NeoForge、Fabric、Quilt 等加载器，版本隔离与每个版本单独的设置。
-- [模组与资源](./resources.md)：从 Modrinth 安装模组、光影、资源包和数据包，管理存档与截图，局域网互传。
-- [安卓版](./android.md)：支持的版本、渲染器、渲染比例和安装器限制。
+- [版本与加载器](./versions.md)：原版与 Forge、NeoForge、Fabric、Quilt 等加载器，实例隔离与每个版本单独的设置。
+- [模组与资源](./resources.md)：从 Modrinth 安装模组、整合包、光影、资源包和数据包，管理存档与截图，局域网互传。
+- [安卓版](./android.md)：支持的版本、渲染器、渲染比例、触屏操作和已知限制。
 - [AI 排障](./ai.md)：接入自己的模型，查看日志、安装模组、改配置、备份恢复，以及启动器提供的操作接口。
 - [常见问题与排错](./troubleshooting.md)：看日志、崩溃分析、更新与反馈。
+- [QQ 群机器人](./qq-bot.md)：加入交流群，在群里查版本、查模组、看常见问题，还有签到和今日人品。
 
 ## 接口 {#sec-2}
 

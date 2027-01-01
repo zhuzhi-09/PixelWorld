@@ -54,6 +54,7 @@ export default defineConfig({
           { text: '常见问题与排错', link: '/troubleshooting' },
         ],
       },
+      { text: '社区', items: [{ text: 'QQ 群机器人', link: '/qq-bot' }] },
       { text: '接口', items: [{ text: '启动器接口', link: '/api' }] },
       { text: '素材', items: [{ text: '图标素材', link: '/icons' }] },
       { text: '其他', items: [{ text: '隐私说明 · Privacy', link: '/privacy' }] },
