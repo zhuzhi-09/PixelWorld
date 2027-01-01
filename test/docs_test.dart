@@ -50,6 +50,10 @@ void main() {
       '<article><h1>群</h1><p>扫码：</p><img src="/docs/qq-group.svg" alt="群 [二维码]"><img src="x.svg" alt=""></article>',
     );
     expect(md, '# 群\n\n扫码：\n\n![群  二维码](/docs/qq-group.svg)');
+    expect(
+      htmlToMarkdown('<article><p>看<img src="a.svg" alt="图"><img src="b.svg" alt="">这里</p></article>'),
+      '看![图](a.svg)这里',
+    );
     expect(docImageName('/docs/qq-group.svg'), 'qq-group.svg');
     expect(docImageName('qq-group.svg'), 'qq-group.svg');
     expect(docImageName('https://pixelworld.paperzhu.com/docs/qq-group.svg'), 'qq-group.svg');

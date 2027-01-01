@@ -186,7 +186,9 @@ class _DocsPageState extends State<DocsPage> {
             child: MarkdownBody(
               data: snap.data!,
               onTapLink: (_, href, _) => _onLink(href, pages),
-              imageBuilder: (uri, _, alt) => DocImage(name: docImageName('$uri'), alt: alt ?? ''),
+              // 换页或刷新后重新读取图片
+              imageBuilder: (uri, _, alt) =>
+                  DocImage(key: ValueKey((_future, uri)), name: docImageName('$uri'), alt: alt ?? ''),
               styleSheet: MarkdownStyleSheet.fromTheme(theme).copyWith(
                 h1: theme.textTheme.headlineSmall,
                 h2: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w500),
@@ -249,7 +251,13 @@ class _DocImageState extends State<DocImage> {
         if (!snap.hasData) return const SizedBox.square(dimension: _size);
         return ClipRRect(
           borderRadius: BorderRadius.circular(12),
-          child: SvgPicture.string(snap.data!, width: _size, height: _size, semanticsLabel: widget.alt),
+          child: SvgPicture.string(
+            snap.data!,
+            width: _size,
+            height: _size,
+            semanticsLabel: widget.alt,
+            errorBuilder: (_, _, _) => Text(widget.alt),
+          ),
         );
       },
     );

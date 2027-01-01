@@ -77,7 +77,8 @@ Future<String> _get(String url) async {
     await res.drain<void>();
     throw HttpException('HTTP ${res.statusCode}');
   }
-  return utf8.decode(await res.expand((b) => b).toList());
+  // 两段数据之间最多等 15 秒：卡住时换下一个来源
+  return utf8.decode(await res.timeout(const Duration(seconds: 15)).expand((b) => b).toList());
 }
 
 /// 把文档页面的 <article> 转成 Markdown（只处理文档里实际用到的结构）
@@ -122,10 +123,7 @@ String _block(dom.Element el) {
     case 'hr':
       return '---';
     case 'img':
-      // 单独成段的图片；没有替代文字的是装饰，不显示
-      final src = el.attributes['src'] ?? '';
-      final alt = (el.attributes['alt'] ?? '').replaceAll(RegExp(r'[\[\]\n]'), ' ').trim();
-      return src.isEmpty || alt.isEmpty ? '' : '![$alt]($src)';
+      return _image(el);
     case 'details':
       return _details(el);
     case 'div':
@@ -137,6 +135,13 @@ String _block(dom.Element el) {
     default:
       return _blocks(el);
   }
+}
+
+/// 图片；没有替代文字的是装饰，不显示
+String _image(dom.Element el) {
+  final src = el.attributes['src'] ?? '';
+  final alt = (el.attributes['alt'] ?? '').replaceAll(RegExp(r'[\[\]\n]'), ' ').trim();
+  return src.isEmpty || alt.isEmpty ? '' : '![$alt]($src)';
 }
 
 String _inline(dom.Element el) => _inlineNodes(el.nodes).trim();
@@ -168,8 +173,7 @@ String _inlineNodes(Iterable<dom.Node> nodes) {
       case 'br':
         b.write('  \n');
       case 'img':
-        final src = n.attributes['src'] ?? '';
-        if (src.isNotEmpty) b.write('![]($src)');
+        b.write(_image(n));
       default:
         b.write(_inlineNodes(n.nodes));
     }
