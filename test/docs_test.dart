@@ -45,8 +45,34 @@ void main() {
     expect(md, contains('回答'));
   });
 
-  test('文档页面列表覆盖官网的九页', () {
-    expect(docPages.map((p) => p.id), containsAll(['index', 'install', 'ai', 'api', 'troubleshooting']));
+  test('单独的图片保留，装饰图片去掉；只显示官网上的 SVG', () {
+    final md = htmlToMarkdown(
+      '<article><h1>群</h1><p>扫码：</p><img src="/docs/qq-group.svg" alt="群 [二维码]"><img src="x.svg" alt=""></article>',
+    );
+    expect(md, '# 群\n\n扫码：\n\n![群  二维码](/docs/qq-group.svg)');
+    expect(
+      htmlToMarkdown('<article><p>看<img src="a.svg" alt="图"><img src="b.svg" alt="">这里</p></article>'),
+      '看![图](a.svg)这里',
+    );
+    expect(docImageName('/docs/qq-group.svg'), 'qq-group.svg');
+    expect(docImageName('qq-group.svg'), 'qq-group.svg');
+    expect(docImageName('https://pixelworld.paperzhu.com/docs/qq-group.svg'), 'qq-group.svg');
+    for (final src in [
+      'https://example.com/docs/a.svg',
+      '//example.com/docs/a.svg',
+      'http://pixelworld.paperzhu.com/docs/a.svg',
+      'file:///C:/a.svg',
+      '/a.svg',
+      '../a.svg',
+      '/docs/a.png',
+      '',
+    ]) {
+      expect(docImageName(src), isNull, reason: src);
+    }
+  });
+
+  test('文档页面列表覆盖官网的页面', () {
+    expect(docPages.map((p) => p.id), containsAll(['index', 'install', 'ai', 'api', 'troubleshooting', 'qq-bot']));
     expect(docPages.map((p) => p.id).toSet(), hasLength(docPages.length));
     expect(docPageUrl('ai'), 'https://pixelworld.paperzhu.com/docs/ai.html');
   });

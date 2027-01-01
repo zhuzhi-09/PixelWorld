@@ -8925,6 +8925,12 @@ abstract class AppLocalizations {
   /// **'常见问题与排错'**
   String get docsFAQTroubleshooting;
 
+  /// No description provided for @docsQqBot.
+  ///
+  /// In zh, this message translates to:
+  /// **'QQ 群机器人'**
+  String get docsQqBot;
+
   /// No description provided for @docsLauncherAPI.
   ///
   /// In zh, this message translates to:

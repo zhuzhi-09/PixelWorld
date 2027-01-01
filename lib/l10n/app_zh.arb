@@ -1842,6 +1842,7 @@
   "docsVersionsLoaders": "版本与加载器",
   "docsAndroid": "安卓版",
   "docsFAQTroubleshooting": "常见问题与排错",
+  "docsQqBot": "QQ 群机器人",
   "docsLauncherAPI": "启动器接口",
   "docsDocumentEmpty": "文档内容为空",
   "docsCouldntLoadDocsCheck": "无法获取文档（{error}），请检查网络后重试",

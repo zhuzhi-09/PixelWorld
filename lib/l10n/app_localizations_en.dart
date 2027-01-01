@@ -5386,6 +5386,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get docsFAQTroubleshooting => 'FAQ and troubleshooting';
 
   @override
+  String get docsQqBot => 'QQ group bot';
+
+  @override
   String get docsLauncherAPI => 'Launcher API';
 
   @override
