@@ -35,7 +35,7 @@ Material Design 3 界面 · Windows / macOS / Linux / Android · 开源免费<br
 </tr>
 <tr>
 <td align="center"><b>标准</b>：常用功能都在第一屏</td>
-<td align="center"><b>极简</b>：只留壁纸和开始按钮</td>
+<td align="center"><b>极简</b>：底部一条操作栏，其余都留给壁纸</td>
 </tr>
 </table>
 
@@ -54,9 +54,12 @@ Material Design 3 界面 · Windows / macOS / Linux / Android · 开源免费<br
 
 ## 下载
 
+项目仍在开发中，已经可以日常使用。
+
 | 平台 | 选哪个文件 | 说明 |
 |---|---|---|
-| **Windows** | `*-windows-x64-setup.exe`，或便携版 `*-portable.zip` | 骁龙等 ARM 处理器的电脑选 `arm64`（测试版） |
+| **Windows**（x64） | `*-windows-x64-setup.exe`，或便携版 `*-windows-x64-portable.zip` | 大多数电脑选这个 |
+| **Windows**（ARM64，测试版） | `*-windows-arm64-setup.exe`，或便携版 `*-windows-arm64-portable.zip` | 骁龙等 ARM 处理器的电脑 |
 | **Android** | `*-android-arm64.apk` | 需要 Android 8.0 及以上、64 位 ARM |
 | **macOS** | `*-macos.dmg` | 需要 macOS 12 及以上，Apple 芯片与 Intel 通用；没有经过 Apple 公证 |
 | **Linux** | deb、rpm、Arch 包、AppImage、tar.gz | 测试中，只在 [Nightly](https://github.com/zhuzhi-09/PixelWorld/releases/tag/nightly) 里提供，支持 x86_64 与 ARM64；需要 Ubuntu 24.04 及以上，或 glibc 2.39 及以上的发行版 |
